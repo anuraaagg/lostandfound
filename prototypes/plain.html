@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LOST? — prototype</title>
+<style>
+:root{
+  --bg:#080A09;--s1:#111512;--s2:#191F1A;--lime:#C6FF3D;--mint:#8BFFB4;
+  --t1:#F2F4EC;--t2:#8B9288;--t3:#5A6158;--line:#262D27;--warn:#FFB84D;--err:#FF6565;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#030403;color:var(--t1);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;gap:56px;padding:20px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;background:none;border:0;outline:0}
+
+/* ---------- phone ---------- */
+#stage{flex:none;position:relative}
+#phone{position:absolute;left:0;top:0;width:402px;height:874px;border-radius:58px;background:var(--bg);overflow:hidden;transform-origin:0 0;
+  box-shadow:0 0 0 11px #151816,0 0 0 12px #2b302c,0 50px 120px rgba(0,0,0,.7)}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:60}
+.sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;z-index:55;font:600 16px/1 var(--sans);pointer-events:none}
+.sbar .r{display:flex;gap:6px;align-items:center;font-size:12px}
+.homebar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:rgba(242,244,236,.55);z-index:55;pointer-events:none}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:62px 24px 34px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.screen.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+.grow{flex:1;min-height:0}
+.topnav{height:44px;display:flex;align-items:center;margin:0 -8px 8px}
+.iconbtn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--t1)}
+.iconbtn:active{background:var(--s2)}
+
+/* type */
+.hero{font:800 64px/.9 var(--round);letter-spacing:-.03em}
+.display{font:800 34px/1 var(--round);letter-spacing:-.02em;text-transform:uppercase}
+.heading{font:800 22px/1.1 var(--round);letter-spacing:-.01em;text-transform:uppercase}
+.body{font:400 15px/1.45 var(--sans);color:var(--t2)}
+.cap{font:500 12px/1.3 var(--sans);color:var(--t2)}
+.micro{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.mono{font-family:var(--mono)}
+
+/* buttons */
+.btn{height:56px;border-radius:14px;font:700 14px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--lime);color:#0A0D08}
+.btn.sec{background:var(--s2);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost{color:var(--t2);height:48px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.sm{height:44px;font-size:12px;border-radius:12px}
+.btnrow{display:flex;gap:10px}
+
+/* avatar */
+.av{--c:#fff;width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--c);color:#0A0D08;font:800 16px/1 var(--round);position:relative}
+.av.dim{background:transparent;color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c);opacity:.6}
+.av.off{background:var(--s2);color:var(--t3);box-shadow:inset 0 0 0 1px var(--line)}
+.av.live::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 2.5px var(--bg)}
+
+/* ---------- welcome ---------- */
+#welcome .art{flex:1;display:flex;align-items:center;justify-content:center}
+#welcome .wm{font:900 88px/.85 var(--round);letter-spacing:-.05em}
+#welcome .wm span{color:var(--lime)}
+.lostdot{animation:drift 6s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(10px,-6px)}}
+.pulse-ring{transform-origin:center;transform-box:fill-box;animation:ring 2.6s ease-out infinite}
+@keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(2.6);opacity:0}}
+
+/* ---------- name ---------- */
+.bigav{width:104px;height:104px;font-size:44px;margin:28px auto 8px}
+.nameinput{width:100%;text-align:center;font:800 30px/1.2 var(--round);text-transform:uppercase;letter-spacing:-.01em;padding:14px 0;border-bottom:1px solid var(--line)}
+.nameinput::placeholder{color:var(--t3)}
+.nameinput:focus{border-color:var(--t2)}
+
+/* ---------- lobby / join ---------- */
+.card{background:var(--s1);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.qrcard{padding:20px;display:flex;gap:18px;align-items:center}
+.qr{width:120px;height:120px;border-radius:10px;background:#F2F4EC;flex:none}
+.code{font:700 26px/1 var(--mono);letter-spacing:.04em}
+.grpname{width:100%;font:800 26px/1.1 var(--round);text-transform:uppercase;letter-spacing:-.01em;padding:4px 0 10px;border-bottom:1px solid transparent}
+.grpname:focus{border-color:var(--line)}
+.members{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.mrow{display:flex;align-items:center;gap:12px;height:44px;animation:in .35s ease both}
+.mrow .av{width:30px;height:30px;font-size:13px}
+.mrow .st{margin-left:auto;font:500 11px/1 var(--mono);color:var(--t2)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{height:40px;padding:0 14px;border-radius:12px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line);font:600 13px/1 var(--sans);display:flex;align-items:center;gap:8px}
+.chip.on{background:var(--lime);color:#0A0D08;box-shadow:none}
+.codeinput{width:100%;font:700 34px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:18px 0;border-bottom:1px solid var(--line);text-align:center}
+.codeinput::placeholder{color:var(--t3)}
+.preview{padding:18px;margin-top:20px;display:none}
+.preview.show{display:block;animation:in .3s ease both}
+.scanner{position:absolute;inset:0;background:#000;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.scanner.on{display:flex}
+.scanframe{width:240px;height:240px;border-radius:24px;box-shadow:inset 0 0 0 2px var(--lime);position:relative;overflow:hidden}
+.scanframe::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:scan 1.4s ease-in-out infinite alternate}
+@keyframes scan{from{top:10%}to{top:90%}}
+
+/* ---------- app (list + map) ---------- */
+#app{padding-bottom:0}
+.apphead{display:flex;align-items:flex-start;gap:12px}
+.apphead .t{flex:1;min-width:0}
+.status{display:flex;align-items:center;gap:7px;margin-top:8px;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);flex:none}
+.dot.live{box-shadow:0 0 0 0 rgba(139,255,180,.6);animation:blip 2s infinite}
+@keyframes blip{70%{box-shadow:0 0 0 7px rgba(139,255,180,0)}100%{box-shadow:0 0 0 0 rgba(139,255,180,0)}}
+.banner{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,184,77,.1);color:var(--warn);font:500 13px/1.35 var(--sans);display:none;gap:10px;align-items:flex-start}
+.banner.show{display:flex}
+.rally{margin-top:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.rally .flag{width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--lime)}
+.rally.empty{box-shadow:inset 0 0 0 1px var(--line);background:transparent;border:1px dashed var(--line)}
+.secthead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 4px}
+.list{overflow-y:auto;margin:0 -24px;padding:0 24px 12px;scrollbar-width:none}
+.list::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:left;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row:active{opacity:.6}
+.row .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.row .nm{font:600 16px/1.1 var(--sans)}
+.row .sb{font:500 12px/1.2 var(--mono);color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rd{display:flex;align-items:center;gap:10px}
+.row .ds{font:700 15px/1 var(--mono)}
+.mini{width:30px;height:30px;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+.mini svg{width:16px;height:16px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.row.stale .sb,.row.dark .sb{color:var(--warn)}
+.row.dark .ds,.row.off .ds{color:var(--t2)}
+.row.dark .mini svg path{fill:none;stroke:var(--t2);stroke-width:1.6;stroke-dasharray:2 2}
+.row.close .ds{color:var(--lime)}
+
+.bottombar{margin:0 -24px;padding:12px 24px 34px;display:flex;gap:10px;background:linear-gradient(to top,var(--bg) 70%,rgba(8,10,9,0));position:relative;z-index:2}
+.seg{display:flex;background:var(--s2);border-radius:14px;padding:4px;box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.seg button{width:56px;height:48px;border-radius:10px;display:grid;place-items:center;color:var(--t2)}
+.seg button.on{background:var(--bg);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.imhere{flex:1}
+
+.views{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+#mapview{margin:12px -24px 0;position:relative}
+#map{width:100%;height:100%;display:block;touch-action:none}
+.mapcard{position:absolute;left:16px;right:16px;bottom:8px;padding:14px;display:none;align-items:center;gap:12px;background:var(--s2)}
+.mapcard.show{display:flex;animation:in .25s ease both}
+.maplegend{position:absolute;left:24px;top:8px;display:flex;gap:12px}
+
+/* ---------- find ---------- */
+#find .who{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+#find .who .av{width:36px;height:36px;font-size:15px}
+#find .who .n{font:700 17px/1.1 var(--sans)}
+#find .who .s{font:500 11px/1.2 var(--mono);color:var(--t2);margin-top:3px}
+#find .who .s.warn{color:var(--warn)}
+.fbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;touch-action:none;user-select:none}
+.arrowwrap{width:250px;height:250px;position:relative;display:grid;place-items:center}
+.arrowwrap .ringbg{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .3s}
+.arrowwrap.aligned .ringbg{box-shadow:inset 0 0 0 2px var(--c)}
+.arrowwrap .tick{position:absolute;top:-1px;left:50%;width:2px;height:14px;margin-left:-1px;background:var(--t3);border-radius:1px}
+.arrowwrap.aligned .tick{background:var(--c)}
+.arrowsvg{width:150px;height:150px;will-change:transform}
+.fdist{font:800 72px/1 var(--round);letter-spacing:-.04em;margin-top:26px}
+.fdist small{font-size:30px;letter-spacing:-.01em;color:var(--t2);margin-left:4px}
+.fwords{font:600 17px/1.3 var(--sans);margin-top:10px}
+.fmeta{font:500 12px/1.3 var(--mono);color:var(--t2);margin-top:8px}
+.fmeta.warn{color:var(--warn)}
+.factions{display:flex;flex-direction:column;gap:10px}
+.closeart{width:230px;height:230px;position:relative;display:grid;place-items:center}
+.closeart i{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--c);opacity:0;animation:ring2 2.4s ease-out infinite}
+.closeart i:nth-child(2){animation-delay:.8s}.closeart i:nth-child(3){animation-delay:1.6s}
+@keyframes ring2{from{transform:scale(.3);opacity:.9}to{transform:scale(1);opacity:0}}
+.closeart .core{width:72px;height:72px;font-size:28px}
+.ftitle{font:800 44px/1 var(--round);letter-spacing:-.03em;text-transform:uppercase;margin-top:18px}
+.fsub{font:400 15px/1.45 var(--sans);color:var(--t2);margin-top:10px;max-width:300px}
+.incoming{display:none;align-items:center;gap:12px;padding:14px;margin-bottom:12px;text-align:left}
+.incoming.show{display:flex;animation:in .3s ease both}
+.pat{display:flex;gap:3px;align-items:center}
+.pat b{display:block;height:8px;border-radius:2px;background:var(--c)}
+.flashmini{width:40px;height:40px;border-radius:10px;background:var(--c);animation:fl 1.1s steps(1) infinite;flex:none}
+@keyframes fl{50%{background:#000}}
+
+/* ---------- overlays ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;border-radius:40px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);padding:28px 24px 26px;transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s;z-index:31}
+.sheet.on{transform:none;visibility:visible;transition-delay:0s}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:-16px auto 18px}
+.srow{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--line);font:500 15px/1.2 var(--sans)}
+.srow:last-of-type{border-bottom:0}
+.srow .v{color:var(--t2);font:500 13px/1 var(--mono)}
+.toggle{width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.toggle.on{background:var(--lime)}.toggle.on::after{transform:translateX(20px)}
+.danger{color:var(--err)}
+
+#flash{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#0A0D08}
+#flash.on{display:flex}
+#flash .fname{font:900 76px/.9 var(--round);letter-spacing:-.04em;text-transform:uppercase;text-align:center;padding:0 20px;word-break:break-word}
+#flash .fhint{position:absolute;bottom:56px;font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+
+#toast{position:absolute;top:58px;left:16px;right:16px;z-index:58;padding:14px 16px;border-radius:18px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line),0 12px 40px rgba(0,0,0,.5);font:500 14px/1.35 var(--sans);display:flex;gap:12px;align-items:center;transform:translateY(-220%);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#toast.on{transform:none;opacity:1}
+#toast .ti{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--lime);color:#0A0D08}
+#toast.warn .ti{background:var(--warn)}
+
+/* ---------- side panel ---------- */
+.panel{width:300px;flex:none;display:flex;flex-direction:column;gap:6px;max-height:100%;overflow:auto}
+.panel h1{font:900 40px/.9 var(--round);letter-spacing:-.04em}
+.panel h1 span{color:var(--lime)}
+.panel .lede{font:500 13px/1.45 var(--sans);color:var(--t2);margin:8px 0 18px}
+.psec{font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin:18px 0 8px}
+.stages{list-style:none;display:flex;flex-direction:column;gap:6px}
+.stages li{display:grid;grid-template-columns:62px 1fr;gap:2px 12px;padding:12px 14px;border-radius:14px;background:#0B0D0C;box-shadow:inset 0 0 0 1px #1A1F1B;transition:background .25s,box-shadow .25s}
+.stages li b{font:700 12px/1.2 var(--mono);letter-spacing:.06em;color:var(--t2)}
+.stages li span{font:600 13px/1.25 var(--sans)}
+.stages li em{grid-column:2;font:400 12px/1.35 var(--sans);font-style:normal;color:var(--t2)}
+.stages li.on{background:var(--s2);box-shadow:inset 0 0 0 1px var(--lime)}
+.stages li.on b{color:var(--lime)}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px}
+.pbtn{height:36px;padding:0 12px;border-radius:10px;background:#0E110F;box-shadow:inset 0 0 0 1px #222823;font:600 12px/1 var(--sans);color:var(--t1)}
+.pbtn:hover{background:#151916}
+.pbtn.on{background:var(--lime);color:#0A0D08;box-shadow:none}
+.pbtn[disabled]{opacity:.3;pointer-events:none}
+.keys{font:500 11px/1.5 var(--mono);color:var(--t3);margin-top:14px}
+
+@media (max-width:860px){.panel{display:none}}
+@media (max-width:520px){
+  body{padding:0}
+  #stage{width:100vw!important;height:100vh!important}
+  #phone{width:100vw;height:100vh;border-radius:0;transform:none!important;box-shadow:none}
+  .island,.sbar,.homebar{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+<div id="phone">
+  <div class="island"></div>
+  <div class="sbar"><span id="clock">10:42</span><span class="r" id="sig"></span></div>
+
+  <!-- 01 WELCOME -->
+  <section class="screen on" id="welcome">
+    <div class="art">
+      <svg width="320" height="360" viewBox="0 0 320 360" aria-hidden="true">
+        <g stroke="#262D27" stroke-width="1" fill="none">
+          <circle cx="130" cy="210" r="70"/>
+        </g>
+        <line x1="166" y1="180" x2="262" y2="92" stroke="#5A6158" stroke-dasharray="3 5"/>
+        <circle cx="104" cy="186" r="9" fill="#FF7AC6"/>
+        <circle cx="152" cy="178" r="9" fill="#6FB6FF"/>
+        <circle cx="122" cy="232" r="9" fill="#FFA24D"/>
+        <circle cx="166" cy="228" r="9" fill="#C6FF3D"/>
+        <g class="lostdot">
+          <circle cx="268" cy="86" r="9" fill="none" stroke="#B79CFF" stroke-width="1.5" class="pulse-ring"/>
+          <circle cx="268" cy="86" r="9" fill="#B79CFF"/>
+        </g>
+      </svg>
+    </div>
+    <div class="wm">LOST<span>?</span></div>
+    <p class="body" style="margin:14px 0 36px;font-size:17px">Find your people. Lose yourself.</p>
+    <div class="factions">
+      <button class="btn pri" onclick="go('name',{mode:'create'})">Create a group</button>
+      <button class="btn sec" onclick="go('join')">Join a group</button>
+    </div>
+  </section>
+
+  <!-- 02 NAME -->
+  <section class="screen" id="name">
+    <div class="topnav"><button class="iconbtn" onclick="back()" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <h1 class="display">Who are you<br>tonight?</h1>
+    <p class="body" style="margin-top:10px">Just a name your friends will recognise. No account.</p>
+    <button class="av bigav" id="nameAv" onclick="shuffleColor()" aria-label="Change colour">?</button>
+    <p class="cap" style="text-align:center">tap to change colour</p>
+    <div style="margin-top:28px"><input class="nameinput" id="nameIn" maxlength="18" placeholder="Nickname" autocomplete="off" spellcheck="false"></div>
+    <p class="cap mono" style="text-align:right;margin-top:8px" id="nameCount">0/18</p>
+    <div class="grow"></div>
+    <button class="btn pri" id="nameGo" disabled onclick="nameDone()">Let's go</button>
+  </section>
+
+  <!-- 03 LOBBY -->
+  <section class="screen" id="lobby">
+    <div class="topnav"><button class="iconbtn" onclick="back()" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="micro" style="margin-left:auto;margin-right:8px">Ends 2:00 AM</span></div>
+    <div class="list" style="flex:1">
+      <p class="micro">Your group</p>
+      <input class="grpname" id="grpIn" value="Fred again tonight" maxlength="28" spellcheck="false" style="margin-top:8px">
+      <div class="card qrcard" style="margin-top:12px">
+        <canvas class="qr" id="qr" width="240" height="240"></canvas>
+        <div style="flex:1;min-width:0">
+          <p class="micro">Invite code</p>
+          <p class="code" style="margin:8px 0 14px">K7Q-2MX</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn sec sm" onclick="toast('Invite link copied')">Copy link</button>
+            <button class="btn sec sm" onclick="toast('Share sheet would open here')">Share</button>
+          </div>
+        </div>
+      </div>
+      <p class="micro" style="margin-top:26px">If we get split, meet at</p>
+      <div class="chips" id="lobbyRally"></div>
+      <p class="cap" style="margin-top:10px">Pick it now, while everyone's together. It's the plan when phones die.</p>
+      <div style="display:flex;justify-content:space-between;margin-top:26px"><p class="micro">Who's here</p><p class="micro" id="lobbyCount">1</p></div>
+      <div class="members" id="members"></div>
+    </div>
+    <div style="padding-top:12px"><button class="btn pri" onclick="askLocation()">Start finding</button></div>
+  </section>
+
+  <!-- JOIN -->
+  <section class="screen" id="join">
+    <div class="topnav"><button class="iconbtn" onclick="back()" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <h1 class="display">Join your<br>people</h1>
+    <p class="body" style="margin-top:10px">Scan their QR, open their link, or type the code.</p>
+    <button class="btn sec" style="margin-top:28px" onclick="openScanner()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M4 12h16"/></svg>Scan QR</button>
+    <p class="micro" style="text-align:center;margin:26px 0 0">or enter code</p>
+    <input class="codeinput" id="codeIn" maxlength="7" placeholder="K7Q-2MX" autocomplete="off" spellcheck="false">
+    <div class="card preview" id="joinPreview">
+      <p class="micro">You're joining</p>
+      <p class="heading" style="margin:8px 0 12px">Fred again tonight</p>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex">
+          <span class="av" style="--c:#FF7AC6;width:26px;height:26px;font-size:11px">R</span>
+          <span class="av" style="--c:#6FB6FF;width:26px;height:26px;font-size:11px;margin-left:-6px">K</span>
+          <span class="av" style="--c:#FFA24D;width:26px;height:26px;font-size:11px;margin-left:-6px">M</span>
+        </div>
+        <span class="cap">Riya + 4 are in · meet at Sound tent</span>
+      </div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn pri" id="joinGo" disabled onclick="go('name',{mode:'join'})">Join</button>
+    <div class="scanner" id="scanner">
+      <div class="scanframe"></div>
+      <p class="cap" id="scanTxt">Point at your friend's QR</p>
+      <button class="btn ghost" style="width:auto;padding:0 20px" onclick="closeScanner()">Cancel</button>
+    </div>
+  </section>
+
+  <!-- 04 APP: list + map -->
+  <section class="screen" id="app">
+    <div class="apphead">
+      <div class="t">
+        <h1 class="heading" id="appGroup">Fred again tonight</h1>
+        <div class="status" id="myStatus"></div>
+      </div>
+      <button class="av" id="meAv" style="width:40px;height:40px;margin-top:-4px" onclick="openSettings()" aria-label="Session settings">A</button>
+    </div>
+    <div class="banner" id="offBanner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+      <span>No signal. These are the last spots we got — they'll age until you're back.</span>
+    </div>
+    <div class="views">
+      <div class="view on" id="listview">
+        <button class="card rally" id="rallyCard"></button>
+        <div class="secthead"><p class="micro" id="listHead">Friends</p></div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="view" id="mapview">
+        <svg id="map" viewBox="-145 -200 290 400" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="card mapcard" id="mapCard"></div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <div class="seg" role="tablist">
+        <button class="on" id="segList" onclick="setView('list')" aria-label="List"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></button>
+        <button id="segMap" onclick="setView('map')" aria-label="Map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+      </div>
+      <button class="btn pri imhere" id="imHere" onclick="imHere()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 3 3 7.5L21 3z"/></svg><span>I'm here</span></button>
+    </div>
+  </section>
+
+  <!-- 05 FIND -->
+  <section class="screen" id="find">
+    <div class="topnav" style="margin-bottom:0">
+      <button class="iconbtn" onclick="closeFind()" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="who" id="fWho"></div>
+    </div>
+    <div class="fbody" id="fBody"></div>
+    <div class="card incoming" id="incoming"></div>
+    <div class="factions" id="fActions"></div>
+  </section>
+
+  <!-- overlays -->
+  <div class="scrim" id="scrim" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+  <div id="flash" onclick="stopFlash()"><div class="fname" id="flashName">ANURAG</div><div class="fhint">tap to stop · hold it up high</div></div>
+  <div id="toast"><span class="ti" id="toastIcon"></span><span id="toastTxt"></span></div>
+  <div class="homebar"></div>
+</div>
+</div>
+
+<aside class="panel">
+  <h1>LOST<span>?</span></h1>
+  <p class="lede">A prototype of the one hard problem: getting from "where are you?" to "found you" in a crowd where GPS drifts, signal drops and phones die.</p>
+
+  <p class="psec">How finding works</p>
+  <ol class="stages" id="stages">
+    <li data-st="far"><b>FAR</b><span>Distance + map</span><em>Over 150 m. Rough is fine — head that way.</em></li>
+    <li data-st="near"><b>NEAR</b><span>Arrow</span><em>Points where they are from where you face. Follow it.</em></li>
+    <li data-st="close"><b>CLOSE</b><span>Flash screens</span><em>Under ~20 m GPS can't help. Hold phones up, look for the colour.</em></li>
+    <li data-st="dark"><b>DARK</b><span>Last seen + rally</span><em>No updates for 5 min. Show where and when, then go to the agreed spot.</em></li>
+  </ol>
+
+  <p class="psec">Simulate</p>
+  <div class="pbtns">
+    <button class="pbtn" id="pWalk" onclick="toggleWalk()" disabled>Walk to them</button>
+    <button class="pbtn" onclick="turn(-30)">Turn left</button>
+    <button class="pbtn" onclick="turn(30)">Turn right</button>
+  </div>
+  <div class="pbtns" style="margin-top:6px">
+    <button class="pbtn" id="pSig" onclick="toggleSignal()">Lose signal</button>
+    <button class="pbtn" id="pDev" onclick="toggleDev()">Dev comes back</button>
+    <button class="pbtn" id="pMeher" onclick="meherFlash()">Meher flashes</button>
+  </div>
+
+  <p class="psec">Jump to</p>
+  <div class="pbtns">
+    <button class="pbtn" onclick="jump('welcome')">Welcome</button>
+    <button class="pbtn" onclick="jump('lobby')">Lobby</button>
+    <button class="pbtn" onclick="jump('join')">Join</button>
+    <button class="pbtn" onclick="jump('app')">Friends</button>
+    <button class="pbtn" onclick="jump('find','riya')">Find · far</button>
+    <button class="pbtn" onclick="jump('find','meher')">Find · close</button>
+    <button class="pbtn" onclick="jump('find','dev')">Find · dark</button>
+  </div>
+  <p class="keys">← → turn · W walk · drag the arrow to turn</p>
+</aside>
+
+<script>
+/* ============ data ============ */
+const THRESH = { live: 45, dark: 300, close: 22, far: 150 };   // seconds / metres — one place
+const WALK = 10;           // sim metres per second (sped up for the demo)
+const CROWD_PACE = 0.8;    // real m/s through a crowd, for "min walk"
+const PLACES = [
+  { id:'stage', name:'Main stage', r:[-70,150,140,26], x:0,   y:160 },
+  { id:'tent',  name:'Sound tent', r:[-10,40,20,16],   x:0,   y:48 },
+  { id:'bar1',  name:'Bar 1',      r:[-132,50,24,44],  x:-120,y:72 },
+  { id:'bar2',  name:'Bar 2',      r:[106,0,24,44],    x:117, y:22 },
+  { id:'water', name:'Water station', r:[-126,-72,26,20], x:-112,y:-61 },
+  { id:'loo',   name:'Toilets',    r:[100,-96,26,26],  x:112, y:-82 },
+  { id:'food',  name:'Food court', r:[36,-152,60,16],  x:66,  y:-144 },
+  { id:'exit',  name:'Exit C',     r:[-20,-196,40,10], x:0,   y:-186 },
+];
+const RALLY_IDS = ['tent','water','bar2','exit'];
+const ME_COLORS = ['#C6FF3D','#8BFFB4','#5CE1E6','#F2F4EC'];
+
+const t0 = Date.now();
+const S = {
+  me: { name:'', color:'#C6FF3D', x:-20, y:-42, heading:20, acc:9, sharing:true, lastSent:t0, pattern:[3,3] },
+  online: true, queued: 0, rally: 'tent', mode: 'create',
+  target: null, walking: false, view: 'list', mapSel: null,
+  friends: [
+    { id:'riya',  name:'Riya',  color:'#FF7AC6', x:40,  y:140, acc:11, battery:64, last:t0,        pattern:[1,1,3] },
+    { id:'kabir', name:'Kabir', color:'#6FB6FF', x:-114,y:70,  acc:14, battery:41, last:t0-8000,   pattern:[1,3] },
+    { id:'meher', name:'Meher', color:'#FFA24D', x:-9,  y:-30, acc:9,  battery:78, last:t0-3000,   pattern:[1,1,3] },
+    { id:'dev',   name:'Dev',   color:'#B79CFF', x:110, y:-84, acc:24, battery:3,  last:t0-7*60e3, pattern:[3,1], dead:true },
+    { id:'zoya',  name:'Zoya',  color:'#FFE45C', unavailable:true, pattern:[1,1,1] },
+  ],
+};
+let cur = 'welcome', stack = [], meherIsFlashing = false;
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const rad = d => d * Math.PI / 180;
+const now = () => Date.now();
+const place = id => PLACES.find(p => p.id === id);
+const friend = id => S.friends.find(f => f.id === id);
+const age = f => (now() - f.last) / 1000;
+function fState(f){
+  if (f.unavailable) return 'off';
+  const a = age(f);
+  if (a > THRESH.dark) return 'dark';
+  if (a > THRESH.live) return 'stale';
+  return 'live';
+}
+function vec(t){
+  const dx = t.x - S.me.x, dy = t.y - S.me.y;
+  return { d: Math.hypot(dx, dy), b: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 };
+}
+const rel = b => ((b - S.me.heading + 540) % 360) - 180;
+function isClose(t, d){ return d < THRESH.close || d < (S.me.acc + (t.acc || 0)) * 0.8; }
+function fmtDist(d, t){
+  if (isClose(t || {}, d)) return 'close';
+  if (d < 100) return '~' + Math.round(d / 10) * 10 + ' m';
+  if (d < 1000) return '~' + Math.round(d / 50) * 50 + ' m';
+  return (d / 1000).toFixed(1) + ' km';
+}
+function distParts(d){
+  if (d < 100) return [Math.round(d / 10) * 10, 'm'];
+  if (d < 1000) return [Math.round(d / 50) * 50, 'm'];
+  return [(d / 1000).toFixed(1), 'km'];
+}
+function fmtAge(s){
+  s = Math.max(0, Math.round(s));
+  if (s < 10) return 'just now';
+  if (s < 60) return s + ' s ago';
+  return Math.round(s / 60) + ' min ago';
+}
+function words(r){
+  const a = Math.abs(r), side = r > 0 ? 'right' : 'left';
+  if (a < 18) return 'Straight ahead';
+  if (a < 65) return 'Ahead, a bit ' + side;
+  if (a < 120) return 'To your ' + side;
+  return 'Behind you';
+}
+function nearestPlace(x, y){
+  let best = PLACES[0], bd = 1e9;
+  PLACES.forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd){ bd = d; best = p; } });
+  return best;
+}
+function walkMin(d){ const m = Math.max(1, Math.round(d / CROWD_PACE / 60)); return m + ' min walk'; }
+function patHTML(p, c){ return `<span class="pat" style="--c:${c}">${p.map(n => `<b style="width:${n*5}px"></b>`).join('')}</span>`; }
+const ARROW = 'M0,-62 L40,6 L13,-4 L13,58 L-13,58 L-13,-4 L-40,6 Z';
+const MINI = 'M0,-7 L5.5,5 L0,2.6 L-5.5,5 Z';
+
+/* ============ navigation ============ */
+function go(id, opts = {}, push = true){
+  if (push) stack.push(cur);
+  $('#' + cur).classList.remove('on');
+  cur = id;
+  $('#' + id).classList.add('on');
+  if (id === 'name') { S.mode = opts.mode || S.mode; setTimeout(() => $('#nameIn').focus({ preventScroll:true }), 300); paintNameAv(); }
+  if (id === 'lobby') startLobby();
+  if (id === 'app') renderApp();
+  $('#pWalk').disabled = id !== 'find';
+  if (id !== 'find') { setWalking(false); setStage(null); }
+}
+function back(){ if (stack.length) go(stack.pop(), {}, false); }
+function jump(id, fid){
+  closeSheet(true); stopFlash();
+  if (S.me.permission === undefined && id !== 'welcome' && id !== 'lobby' && id !== 'join') S.me.permission = true;
+  if (!S.me.name) { S.me.name = 'Anurag'; $('#nameIn').value = 'Anurag'; paintNameAv(); }
+  stack = id === 'welcome' ? [] : ['welcome'];
+  if (id === 'find') { stack.push('app'); go('app', {}, false); openFind(fid); return; }
+  go(id, {}, false);
+}
+
+/* ============ name ============ */
+function paintNameAv(){
+  const av = $('#nameAv'), n = $('#nameIn').value.trim();
+  av.style.setProperty('--c', S.me.color);
+  av.textContent = n ? n[0].toUpperCase() : '?';
+}
+function shuffleColor(){
+  const i = (ME_COLORS.indexOf(S.me.color) + 1) % ME_COLORS.length;
+  S.me.color = ME_COLORS[i]; paintNameAv();
+}
+$('#nameIn').addEventListener('input', e => {
+  const v = e.target.value.replace(/^\s+/, '');
+  if (v !== e.target.value) e.target.value = v;
+  $('#nameCount').textContent = v.length + '/18';
+  $('#nameGo').disabled = !v.trim();
+  paintNameAv();
+});
+$('#nameIn').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) nameDone(); });
+function nameDone(){
+  const n = $('#nameIn').value.trim();
+  if (!n) return;
+  S.me.name = n; $('#nameIn').blur();
+  if (S.mode === 'create') go('lobby'); else askLocation();
+}
+
+/* ============ lobby ============ */
+let lobbyTimers = [];
+function drawQR(){
+  const c = $('#qr'), g = c.getContext('2d'), N = 25, m = c.width / (N + 2);
+  g.fillStyle = '#F2F4EC'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#080A09';
+  let seed = 7331; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const finder = (x, y) => (x < 7 && y < 7) || (x >= N - 7 && y < 7) || (x < 7 && y >= N - 7);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (finder(x, y) || (x === 7 || y === 7) && (x < 8 && y < 8)) continue;
+    if (rnd() < .48) g.fillRect((x + 1) * m, (y + 1) * m, m + .5, m + .5);
+  }
+  [[0,0],[N-7,0],[0,N-7]].forEach(([x, y]) => {
+    g.fillRect((x+1)*m, (y+1)*m, 7*m, 7*m);
+    g.fillStyle = '#F2F4EC'; g.fillRect((x+2)*m, (y+2)*m, 5*m, 5*m);
+    g.fillStyle = '#080A09'; g.fillRect((x+3)*m, (y+3)*m, 3*m, 3*m);
+  });
+}
+function rallyChips(el, onPick){
+  el.innerHTML = RALLY_IDS.map(id => `<button class="chip ${S.rally === id ? 'on' : ''}" data-id="${id}">${place(id).name}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(b => b.onclick = () => { S.rally = b.dataset.id; rallyChips(el, onPick); onPick && onPick(); });
+}
+function startLobby(){
+  lobbyTimers.forEach(clearTimeout); lobbyTimers = [];
+  drawQR(); rallyChips($('#lobbyRally'));
+  const m = $('#members'); m.innerHTML = '';
+  const add = (name, color, st, live) => {
+    const r = document.createElement('div'); r.className = 'mrow';
+    r.innerHTML = `<span class="av ${live ? '' : 'off'}" style="--c:${color}">${name[0].toUpperCase()}</span><span style="font:600 15px/1 var(--sans)">${name}</span><span class="st">${st}</span>`;
+    m.appendChild(r); $('#lobbyCount').textContent = m.children.length;
+  };
+  add(S.me.name + ' (you)', S.me.color, 'creator', true);
+  const seq = [['Riya','#FF7AC6','joined',1],['Kabir','#6FB6FF','joined',1],['Meher','#FFA24D','joined',1],['Dev','#B79CFF','joined',1],['Zoya','#FFE45C','location off',0]];
+  seq.forEach((s, i) => lobbyTimers.push(setTimeout(() => cur === 'lobby' && add(...s), 900 + i * 1100)));
+}
+
+/* ============ join ============ */
+$('#codeIn').addEventListener('input', e => {
+  let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (v.length > 3) v = v.slice(0, 3) + '-' + v.slice(3);
+  e.target.value = v;
+  const ok = v.length === 7;
+  $('#joinPreview').classList.toggle('show', ok); $('#joinGo').disabled = !ok;
+});
+let scanT;
+function openScanner(){
+  $('#scanner').classList.add('on'); $('#scanTxt').textContent = "Point at your friend's QR";
+  scanT = setTimeout(() => {
+    $('#scanTxt').textContent = 'Found · Fred again tonight';
+    setTimeout(() => { closeScanner(); $('#codeIn').value = 'K7Q-2MX'; $('#codeIn').dispatchEvent(new Event('input')); }, 700);
+  }, 1500);
+}
+function closeScanner(){ clearTimeout(scanT); $('#scanner').classList.remove('on'); }
+
+/* ============ location permission ============ */
+function askLocation(){
+  sheet(`
+    <div style="width:52px;height:52px;border-radius:16px;background:var(--s2);display:grid;place-items:center;color:var(--lime);margin-bottom:18px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 3 3 7.5L21 3z"/></svg></div>
+    <h2 class="heading" style="font-size:24px">Share your spot<br>while you're here</h2>
+    <p class="body" style="margin-top:12px">Only people in <b style="color:var(--t1)">${$('#grpIn').value || 'this group'}</b> see it. It stops at 2:00 AM or the moment you leave.</p>
+    <p class="cap" style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--s2);line-height:1.45">With your phone in your pocket, iOS slows updates down. Friends will see how old your spot is — open LOST? to refresh it.</p>
+    <div class="factions" style="margin-top:22px">
+      <button class="btn pri" onclick="grant(true)">Allow while using</button>
+      <button class="btn ghost" onclick="grant(false)">Not now</button>
+    </div>`, true);
+}
+function grant(ok){
+  S.me.sharing = ok; S.me.permission = ok; S.me.lastSent = now();
+  closeSheet(true); stack = ['welcome']; go('app', {}, false);
+  toast(ok ? `You're in. ${S.friends.filter(f => fState(f) === 'live').length} friends are live.` : "You can see friends. They can't see you yet.", !ok);
+}
+
+/* ============ app: list ============ */
+const rows = {};
+function rowEl(f){
+  const r = document.createElement('button'); r.className = 'row';
+  r.innerHTML = `<span class="av" style="--c:${f.color}">${f.name[0]}</span>
+    <span class="rt"><span class="nm">${f.name}</span><span class="sb"></span></span>
+    <span class="rd"><span class="ds"></span><span class="mini"><svg viewBox="-8 -8 16 16"><path d="${MINI}" fill="${f.color}"/></svg></span></span>`;
+  r.onclick = () => openFind(f.id);
+  return r;
+}
+function battSVG(p){ const c = p <= 10 ? 'var(--err)' : 'currentColor';
+  return `<svg width="18" height="10" viewBox="0 0 18 10" style="vertical-align:-1px"><rect x=".5" y=".5" width="14" height="9" rx="2" fill="none" stroke="currentColor" opacity=".6"/><rect x="2" y="2" width="${Math.max(1, 11 * p / 100)}" height="6" rx="1" fill="${c}"/><rect x="15.5" y="3" width="1.5" height="4" rx=".5" fill="currentColor" opacity=".6"/></svg>`; }
+function renderApp(){
+  $('#appGroup').textContent = $('#grpIn').value || 'Fred again tonight';
+  const meAv = $('#meAv'); meAv.style.setProperty('--c', S.me.color); meAv.textContent = (S.me.name || 'A')[0].toUpperCase();
+  // my status
+  let st;
+  if (!S.me.permission) st = `<span class="dot" style="background:var(--err)"></span><span style="color:var(--err)">Location off · friends can't see you</span>`;
+  else if (!S.me.sharing) st = `<span class="dot" style="background:var(--t2)"></span><span style="color:var(--t2)">Paused · friends see "paused"</span>`;
+  else if (!S.online) st = `<span class="dot" style="background:var(--warn)"></span><span style="color:var(--warn)">No signal · sent ${fmtAge((now() - S.me.lastSent) / 1000)}${S.queued ? ' · ' + S.queued + ' queued' : ''}</span>`;
+  else st = `<span class="dot live"></span><span style="color:var(--mint)">Live</span><span style="color:var(--t2)">· ±${Math.round(S.me.acc)} m · sent ${fmtAge((now() - S.me.lastSent) / 1000)}</span>`;
+  $('#myStatus').innerHTML = st;
+  $('#offBanner').classList.toggle('show', !S.online);
+  // rally
+  const rc = $('#rallyCard');
+  if (S.rally) {
+    const p = place(S.rally), v = vec(p);
+    rc.className = 'card rally';
+    rc.innerHTML = `<span class="flag"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h11l-2 4 2 4H7v9z"/></svg></span>
+      <span style="flex:1;min-width:0"><span class="micro" style="display:block">If lost, meet at</span><span style="display:block;font:700 17px/1.1 var(--sans);margin-top:6px">${p.name}</span></span>
+      <span class="mono" style="font:700 15px/1 var(--mono)">${fmtDist(v.d, p)}</span>
+      <span class="mini"><svg viewBox="-8 -8 16 16" style="transform:rotate(${rel(v.b)}deg)"><path d="${MINI}" fill="var(--lime)"/></svg></span>`;
+    rc.onclick = () => openFind('rally');
+  } else {
+    rc.className = 'rally empty card';
+    rc.innerHTML = `<span class="flag">+</span><span><span style="display:block;font:700 15px/1.1 var(--sans)">Set a rally point</span><span class="cap">The plan for when phones die</span></span>`;
+    rc.onclick = openRallySheet;
+  }
+  // rows
+  const list = $('#list');
+  const rank = { live:0, stale:0, dark:1, off:2 };
+  const sorted = [...S.friends].sort((a, b) => {
+    const ra = rank[fState(a)], rb = rank[fState(b)];
+    if (ra !== rb) return ra - rb;
+    return (a.unavailable ? 0 : vec(a).d) - (b.unavailable ? 0 : vec(b).d);
+  });
+  let live = 0;
+  sorted.forEach((f, i) => {
+    const r = rows[f.id] || (rows[f.id] = rowEl(f));
+    if (list.children[i] !== r) list.insertBefore(r, list.children[i] || null);
+    const s = fState(f); if (s === 'live') live++;
+    const av = r.querySelector('.av');
+    av.className = 'av ' + (s === 'live' ? 'live' : s === 'off' ? 'off' : s === 'dark' ? 'dim' : '');
+    const sb = r.querySelector('.sb'), ds = r.querySelector('.ds'), mini = r.querySelector('.mini');
+    if (s === 'off') { sb.textContent = 'hasn\'t turned on location'; ds.textContent = '—'; mini.style.visibility = 'hidden'; }
+    else {
+      const v = vec(f); mini.style.visibility = '';
+      mini.firstElementChild.style.transform = `rotate(${rel(v.b)}deg)`;
+      ds.textContent = fmtDist(v.d, f);
+      if (s === 'dark') sb.innerHTML = `last seen ${fmtAge(age(f))} ${battSVG(f.battery)} ${f.battery}%`;
+      else if (s === 'stale') sb.textContent = `updated ${fmtAge(age(f))} · may have moved`;
+      else sb.innerHTML = `updated ${fmtAge(age(f))} · ±${Math.round(f.acc)} m${f.battery <= 20 ? ' · ' + battSVG(f.battery) + ' ' + f.battery + '%' : ''}`;
+      r.classList.toggle('close', s === 'live' && isClose(f, v.d));
+    }
+    r.classList.toggle('stale', s === 'stale'); r.classList.toggle('dark', s === 'dark'); r.classList.toggle('off', s === 'off');
+  });
+  $('#listHead').textContent = `${S.friends.length} friends · ${live} live`;
+  if (S.view === 'map') renderMap();
+  const ih = $('#imHere');
+  ih.querySelector('span').textContent = S.online ? "I'm here" : S.queued ? `Queued (${S.queued})` : "I'm here";
+}
+
+/* ============ app: map ============ */
+const NS = 'http://www.w3.org/2000/svg';
+let mapBuilt = false; const mapEls = {};
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function buildMap(){
+  const m = $('#map');
+  el('rect', { x:-140, y:-196, width:280, height:392, rx:18, fill:'#0C0F0D', stroke:'#262D27' }, m);
+  // crowd haze in front of stage
+  const g = el('radialGradient', { id:'crowd', cx:'50%', cy:'0%', r:'80%' }, el('defs', {}, m));
+  el('stop', { offset:'0', 'stop-color':'#C6FF3D', 'stop-opacity':'.08' }, g);
+  el('stop', { offset:'1', 'stop-color':'#C6FF3D', 'stop-opacity':'0' }, g);
+  el('ellipse', { cx:0, cy:-120, rx:110, ry:80, fill:'url(#crowd)' }, m);
+  PLACES.forEach(p => {
+    const [x, y, w, h] = p.r;
+    el('rect', { x, y: -(y + h), width:w, height:h, rx:4, fill: p.id === 'stage' ? '#191F1A' : '#141815', stroke:'#262D27' }, m);
+    const t = el('text', { x: p.x, y: -(p.y) + (p.id === 'stage' ? 3 : (p.y > 0 ? -h/2 - 5 : h/2 + 10)), 'text-anchor':'middle', fill:'#5A6158', 'font-family':'ui-monospace,SF Mono,Menlo,monospace', 'font-size':7, 'letter-spacing':'.8' }, m);
+    t.textContent = p.name.toUpperCase(); mapEls['lbl_' + p.id] = t;
+  });
+  mapEls.rally = el('g', {}, m);
+  el('path', { d:'M0,0 V-16 H11 L8,-12 L11,-8 H0', fill:'#C6FF3D', stroke:'#C6FF3D', 'stroke-width':1.2, 'stroke-linejoin':'round' }, mapEls.rally);
+  el('circle', { r:2.5, fill:'#C6FF3D' }, mapEls.rally);
+  mapEls.rallyTx = el('text', { x:14, y:-9, fill:'#C6FF3D', 'font-family':'ui-monospace,SF Mono,Menlo,monospace', 'font-size':7, 'font-weight':700, 'letter-spacing':'.8' }, mapEls.rally);
+  S.friends.filter(f => !f.unavailable).forEach(f => {
+    const g = el('g', { style:'cursor:pointer' }, m);
+    const acc = el('circle', { r: f.acc, fill: f.color, 'fill-opacity':.1 }, g);
+    const dot = el('circle', { r: 7, fill: f.color, stroke:'#080A09', 'stroke-width':2 }, g);
+    const tx = el('text', { y: 3, 'text-anchor':'middle', fill:'#0A0D08', 'font-size':7.5, 'font-weight':800, 'font-family':'ui-rounded,-apple-system,sans-serif' }, g); tx.textContent = f.name[0];
+    const lb = el('text', { y: -12, 'text-anchor':'middle', fill:'#8B9288', 'font-size':6.5, 'font-family':'ui-monospace,SF Mono,Menlo,monospace' }, g);
+    el('circle', { r: 16, fill:'transparent' }, g);
+    g.addEventListener('click', () => { S.mapSel = f.id; renderMap(); });
+    mapEls[f.id] = { g, acc, dot, tx, lb };
+  });
+  mapEls.me = el('g', {}, m);
+  el('path', { d:'M0,0 L-14,-34 A36,36 0 0 1 14,-34 Z', fill:'#F2F4EC', 'fill-opacity':.12 }, mapEls.me);
+  mapEls.meAcc = el('circle', { r: 9, fill:'#F2F4EC', 'fill-opacity':.08 }, mapEls.me);
+  el('circle', { r: 6, fill:'#F2F4EC', stroke:'#080A09', 'stroke-width':2.5 }, mapEls.me);
+  m.addEventListener('click', e => { if (e.target === m) { S.mapSel = null; renderMap(); } });
+  mapBuilt = true;
+}
+function renderMap(){
+  if (!mapBuilt) buildMap();
+  const r = S.rally && place(S.rally);
+  mapEls.rally.style.display = r ? '' : 'none';
+  if (r) { mapEls.rally.setAttribute('transform', `translate(${r.x},${-r.y})`); mapEls.rallyTx.textContent = 'MEET · ' + r.name.toUpperCase(); }
+  PLACES.forEach(p => mapEls['lbl_' + p.id].style.display = r && r.id === p.id ? 'none' : '');
+  S.friends.filter(f => !f.unavailable).forEach(f => {
+    const e = mapEls[f.id], s = fState(f);
+    e.g.setAttribute('transform', `translate(${f.x},${-f.y})`);
+    e.acc.setAttribute('r', f.acc);
+    const ghost = s === 'dark' || s === 'stale';
+    e.dot.setAttribute('fill', s === 'dark' ? '#080A09' : f.color);
+    e.dot.setAttribute('stroke', s === 'dark' ? f.color : '#080A09');
+    e.dot.setAttribute('stroke-dasharray', s === 'dark' ? '2 2' : '');
+    e.dot.setAttribute('stroke-width', s === 'dark' ? 1.5 : 2);
+    e.tx.setAttribute('fill', s === 'dark' ? f.color : '#0A0D08');
+    e.g.style.opacity = ghost ? .75 : 1;
+    e.lb.textContent = s === 'live' ? '' : fmtAge(age(f));
+    e.lb.setAttribute('fill', ghost ? '#FFB84D' : '#8B9288');
+    e.dot.setAttribute('r', S.mapSel === f.id ? 9 : 7);
+  });
+  mapEls.me.setAttribute('transform', `translate(${S.me.x},${-S.me.y}) rotate(${S.me.heading})`);
+  mapEls.meAcc.setAttribute('r', S.me.acc);
+  const mc = $('#mapCard');
+  if (S.mapSel) {
+    const f = friend(S.mapSel), s = fState(f), v = vec(f);
+    mc.classList.add('show');
+    mc.innerHTML = `<span class="av" style="--c:${f.color}">${f.name[0]}</span>
+      <span style="flex:1;min-width:0"><span style="display:block;font:600 16px/1.1 var(--sans)">${f.name} · ${fmtDist(v.d, f)}</span>
+      <span class="mono" style="display:block;font-size:12px;margin-top:5px;color:${s === 'live' ? 'var(--t2)' : 'var(--warn)'}">${s === 'live' ? 'updated ' + fmtAge(age(f)) + ' · ±' + Math.round(f.acc) + ' m' : 'last seen ' + fmtAge(age(f))}</span></span>
+      <button class="btn pri sm" style="width:auto;padding:0 16px" onclick="openFind('${f.id}')">Find</button>`;
+  } else mc.classList.remove('show');
+}
+function setView(v){
+  S.view = v;
+  $('#listview').classList.toggle('on', v === 'list'); $('#mapview').classList.toggle('on', v === 'map');
+  $('#segList').classList.toggle('on', v === 'list'); $('#segMap').classList.toggle('on', v === 'map');
+  if (v === 'map') renderMap();
+}
+
+/* ============ find ============ */
+let fMode = null, arrowA = 0, flashAsked = false;
+function targetObj(){
+  if (S.target === 'rally') { const p = place(S.rally); return p && { ...p, isRally:true, color:'#C6FF3D', acc:0 }; }
+  return friend(S.target);
+}
+function openFind(id){
+  S.target = id; fMode = null; flashAsked = false; meherIsFlashing = false;
+  $('#incoming').classList.remove('show');
+  const t = targetObj(); if (!t) return;
+  if (t.x != null) arrowA = rel(vec(t).b);
+  if (cur !== 'find') go('find'); else updateFind();
+  $('#pWalk').disabled = false;
+}
+function closeFind(){ setWalking(false); S.target = null; back(); }
+function findMode(t){
+  if (t.isRally) return isClose(t, vec(t).d) ? 'atRally' : 'far';
+  const s = fState(t);
+  if (s === 'off') return 'off';
+  if (s === 'dark') return 'dark';
+  return isClose(t, vec(t).d) ? 'close' : 'far';
+}
+function setStage(st){ document.querySelectorAll('#stages li').forEach(li => li.classList.toggle('on', li.dataset.st === st)); }
+function buildFind(t, mode){
+  const body = $('#fBody'), act = $('#fActions');
+  body.style.setProperty('--c', t.color); $('#incoming').style.setProperty('--c', t.color);
+  if (mode === 'far') {
+    body.innerHTML = `<div class="arrowwrap" id="aw" style="--c:${t.color}"><div class="ringbg"></div><div class="tick"></div>
+        <svg class="arrowsvg" id="arrow" viewBox="-70 -70 140 140"><path d="${ARROW}" fill="${t.color}" stroke="${t.color}" stroke-width="6" stroke-linejoin="round"/></svg></div>
+      <div class="fdist" id="fDist"></div><div class="fwords" id="fWords"></div><div class="fmeta" id="fMeta"></div>`;
+    act.innerHTML = t.isRally
+      ? `<button class="btn sec" onclick="closeFind();setView('map')">See it on the map</button>`
+      : `<div class="btnrow"><button class="btn sec" onclick="pingFriend()">Ping ${t.name}</button><button class="btn sec" onclick="closeFind();setView('map');S.mapSel='${t.id}';renderMap()">Map</button></div>`;
+  }
+  if (mode === 'close') {
+    body.innerHTML = `<div class="closeart" style="--c:${t.color}"><i></i><i></i><i></i><span class="av core" style="--c:${t.color}">${t.name[0]}</span></div>
+      <div class="ftitle">Look up</div>
+      <p class="fsub">${t.name} is within about 20 m. GPS can't get closer than that — hold your phones up and find the colour.</p>`;
+    act.innerHTML = `<div class="btnrow"><button class="btn pri" onclick="startFlash()">Flash mine</button><button class="btn sec" id="askBtn" onclick="askFlash()">Ask ${t.name}</button></div>
+      <button class="btn ghost" onclick="found()">Found them</button>`;
+  }
+  if (mode === 'dark') {
+    const p = nearestPlace(t.x, t.y), r = S.rally && place(S.rally);
+    body.innerHTML = `<div class="arrowwrap" id="aw" style="--c:var(--t2)"><div class="ringbg" style="box-shadow:inset 0 0 0 1px var(--line)"></div>
+        <svg class="arrowsvg" id="arrow" viewBox="-70 -70 140 140" style="opacity:.7"><path d="${ARROW}" fill="none" stroke="#8B9288" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/></svg></div>
+      <div class="ftitle" style="font-size:38px;margin-top:22px" id="fDarkAge"></div>
+      <p class="fsub">Last seen near <b style="color:var(--t1)">${p.name}</b>, ${fmtDist(vec(t).d, t)} from you. Battery was <b style="color:var(--err)">${t.battery}%</b> — their phone probably died.</p>`;
+    act.innerHTML = r
+      ? `<button class="btn pri" onclick="openFind('rally')">Go to ${r.name}</button><button class="btn ghost" onclick="pingFriend()">Ping anyway</button>`
+      : `<button class="btn pri" onclick="openRallySheet()">Set a rally point</button><button class="btn ghost" onclick="pingFriend()">Ping anyway</button>`;
+  }
+  if (mode === 'off') {
+    body.innerHTML = `<div class="closeart" style="--c:var(--line)"><span class="av core off" style="--c:${t.color}">${t.name[0]}</span></div>
+      <div class="ftitle" style="font-size:34px">No location yet</div>
+      <p class="fsub">${t.name} joined but hasn't turned on location. Nothing to point at until they do.</p>`;
+    act.innerHTML = `<button class="btn pri" onclick="nudge()">Nudge ${t.name}</button>`;
+  }
+  if (mode === 'atRally') {
+    body.innerHTML = `<div class="closeart" style="--c:var(--lime)"><i></i><i></i><i></i><span class="flag" style="width:72px;height:72px;border-radius:22px;background:var(--lime);display:grid;place-items:center;color:#0A0D08;position:relative"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h11l-2 4 2 4H7v9z"/></svg></span></div>
+      <div class="ftitle">You're here</div>
+      <p class="fsub">Stay put at ${t.name}. Tell the group so they head here too.</p>`;
+    act.innerHTML = `<button class="btn pri" onclick="atRally()">Tell everyone I'm here</button>`;
+  }
+}
+function updateFind(){
+  const t = targetObj(); if (!t) return;
+  const mode = findMode(t);
+  if (mode !== fMode) { fMode = mode; buildFind(t, mode); if (mode === 'close' && !t.isRally) buzz(`You're within ~20 m of ${t.name}`); }
+  // header
+  const s = t.isRally ? 'rally' : fState(t);
+  const metaLine = t.isRally ? 'rally point · everyone sees this' :
+    s === 'off' ? 'location off' :
+    s === 'dark' ? `no update for ${fmtAge(age(t)).replace(' ago', '')}` :
+    s === 'stale' ? `updated ${fmtAge(age(t))} · may have moved` :
+    `updated ${fmtAge(age(t))} · ±${Math.round(t.acc)} m`;
+  $('#fWho').innerHTML = t.isRally
+    ? `<span class="av" style="--c:var(--lime);border-radius:12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0A0D08"><path d="M5 21V4h11l-2 4 2 4H7v9z"/></svg></span><div><div class="n">${t.name}</div><div class="s">${metaLine}</div></div>`
+    : `<span class="av ${s === 'live' ? 'live' : s === 'off' ? 'off' : ''}" style="--c:${t.color}">${t.name[0]}</span><div style="min-width:0"><div class="n">${t.name}</div><div class="s ${s === 'stale' || s === 'dark' ? 'warn' : ''}">${metaLine}</div></div>`;
+  // stage strip
+  if (t.x != null) {
+    const v = vec(t);
+    setStage(mode === 'dark' ? 'dark' : mode === 'close' ? 'close' : mode === 'far' ? (v.d > THRESH.far ? 'far' : 'near') : null);
+  } else setStage(null);
+  if (mode !== 'far' && mode !== 'dark') return;
+  const v = vec(t), r = rel(v.b);
+  arrowA += (((r - arrowA + 540) % 360) - 180) * 0.12;
+  $('#arrow').style.transform = `rotate(${arrowA}deg)`;
+  if (mode === 'dark') { $('#fDarkAge').textContent = fmtAge(age(t)); return; }
+  const aligned = Math.abs(r) < 18;
+  $('#aw').classList.toggle('aligned', aligned);
+  const [n, u] = distParts(v.d);
+  $('#fDist').innerHTML = `~${n}<small>${u}</small>`;
+  $('#fWords').textContent = words(r);
+  const m = $('#fMeta');
+  m.className = 'fmeta' + (s === 'stale' ? ' warn' : '');
+  m.textContent = s === 'stale' ? `pointing at where they were ${fmtAge(age(t))}` : `${walkMin(v.d)} · ±${Math.round(S.me.acc + (t.acc || 0))} m`;
+}
+function askFlash(){
+  const t = targetObj();
+  if (!S.online) return toast(`No signal — ${t.name} won't get it until you're back.`, true);
+  flashAsked = true; $('#askBtn').textContent = 'Asked'; $('#askBtn').disabled = true;
+  toast(`Asked ${t.name} to flash their screen`);
+  if (t.id === 'meher') setTimeout(() => cur === 'find' && meherFlash(), 1600);
+}
+function meherFlash(){
+  if (cur !== 'find' || S.target !== 'meher') { jump('find', 'meher'); setTimeout(meherFlash, 700); return; }
+  const t = friend('meher'); meherIsFlashing = true;
+  const inc = $('#incoming');
+  inc.innerHTML = `<span class="flashmini"></span><span style="flex:1"><span style="display:block;font:600 15px/1.2 var(--sans)">Meher is flashing orange</span>
+    <span class="cap" style="display:flex;gap:8px;align-items:center;margin-top:5px">pattern ${patHTML(t.pattern, t.color)} — look up</span></span>`;
+  inc.classList.add('show');
+}
+
+/* ============ actions ============ */
+function imHere(){
+  if (!S.me.permission) return askLocation();
+  if (!S.me.sharing) return toast('Sharing is paused. Turn it on in the session menu.', true);
+  if (!S.online) { S.queued++; renderApp(); return toast("No signal. Queued — it sends the moment you're back. Friends still see your old spot.", true); }
+  const b = $('#imHere'); b.querySelector('span').textContent = 'Updating…'; b.disabled = true;
+  setTimeout(() => { S.me.acc = 6 + Math.random() * 3; S.me.lastSent = now(); b.disabled = false; renderApp(); toast(`Sent · everyone sees you now (±${Math.round(S.me.acc)} m)`); }, 900);
+}
+function pingFriend(){
+  const t = targetObj();
+  if (!S.online) return toast(`No signal. Ping to ${t.name} queued.`, true);
+  toast(fState(t) === 'dark' ? `Ping sent. ${t.name} will see it if their phone comes back.` : `${t.name} got a buzz to open LOST?`);
+}
+function nudge(){ toast(S.online ? 'Zoya got a nudge to turn on location' : 'No signal — nudge queued', !S.online); }
+function found(){ const t = targetObj(); setWalking(false); toast(`Found ${t.name}`); closeFind(); }
+function atRally(){ toast(S.online ? `Everyone knows you're at ${place(S.rally).name}` : 'No signal — queued', !S.online); }
+function startFlash(){
+  const f = $('#flash'); $('#flashName').textContent = S.me.name || 'You';
+  f.classList.add('on');
+  const seq = []; S.me.pattern.forEach(n => { seq.push([1, n * 180]); seq.push([0, 160]); }); seq[seq.length - 1][1] = 600;
+  let i = 0;
+  const step = () => { if (!f.classList.contains('on')) return;
+    const [on, ms] = seq[i++ % seq.length];
+    f.style.background = on ? S.me.color : '#000'; f.style.color = on ? '#0A0D08' : S.me.color;
+    f._t = setTimeout(step, ms); };
+  step();
+}
+function stopFlash(){ const f = $('#flash'); clearTimeout(f._t); f.classList.remove('on'); }
+
+/* ============ sheets ============ */
+function sheet(html, modal){ $('#sheetBody').innerHTML = html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').dataset.modal = modal ? 1 : ''; }
+function closeSheet(force){ if ($('#scrim').dataset.modal && force !== true) return; $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+function openRallySheet(){
+  sheet(`<h2 class="heading">If we get split,<br>meet at</h2><p class="body" style="margin-top:10px">Everyone sees this spot, even with no signal later.</p>
+    <div class="chips" id="sheetRally" style="margin-top:18px"></div>
+    <button class="btn pri" style="margin-top:24px" onclick="closeSheet(true);renderApp();toast('Rally point → '+place(S.rally).name+'. Everyone sees it.');if(cur==='find')openFind(S.target)">Set for everyone</button>`);
+  rallyChips($('#sheetRally'));
+}
+function openSettings(){
+  sheet(`<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="av" style="--c:${S.me.color};width:48px;height:48px;font-size:20px">${S.me.name[0]?.toUpperCase() || 'A'}</span>
+      <div><div style="font:700 18px/1.1 var(--sans)">${S.me.name}</div><div class="cap mono" style="margin-top:4px">${$('#grpIn').value} · K7Q-2MX</div></div></div>
+    <div class="srow"><span>Share my location</span><button class="toggle ${S.me.sharing && S.me.permission ? 'on' : ''}" id="shareTg" onclick="toggleShare()"></button></div>
+    <div class="srow"><span>Rally point</span><button class="v" onclick="openRallySheet()">${S.rally ? place(S.rally).name : 'Not set'} ›</button></div>
+    <div class="srow"><span>Ends</span><span class="v">2:00 AM · then deleted</span></div>
+    <div class="factions" style="margin-top:18px">
+      <button class="btn sec danger" onclick="leave()">Leave group</button>
+      <button class="btn ghost danger" onclick="leave(true)">End for everyone</button>
+    </div>`);
+}
+function toggleShare(){
+  if (!S.me.permission) { S.me.permission = true; S.me.sharing = true; }
+  else S.me.sharing = !S.me.sharing;
+  $('#shareTg').classList.toggle('on', S.me.sharing); renderApp();
+  toast(S.me.sharing ? 'Sharing again' : 'Paused. Friends see "paused", not an old spot.', !S.me.sharing);
+}
+function leave(all){
+  closeSheet(true); S.me.sharing = false;
+  toast(all ? 'Group ended. Everyone stopped sharing.' : 'You left. Nothing more is sent from this phone.');
+  stack = []; go('welcome', {}, false);
+}
+
+/* ============ sim controls ============ */
+function setWalking(on){ S.walking = on; const b = $('#pWalk'); b.classList.toggle('on', on); b.textContent = on ? 'Stop walking' : 'Walk to them'; }
+function toggleWalk(){ if (cur === 'find') setWalking(!S.walking); }
+function turn(d){ S.me.heading = (S.me.heading + d + 360) % 360; if (cur === 'app') renderApp(); }
+function toggleSignal(){
+  S.online = !S.online;
+  $('#pSig').textContent = S.online ? 'Lose signal' : 'Signal back'; $('#pSig').classList.toggle('on', !S.online);
+  paintSig();
+  if (S.online) { tick(); if (S.queued) { S.me.lastSent = now(); toast(`Back online · sent ${S.queued} queued ping${S.queued > 1 ? 's' : ''}`); S.queued = 0; } }
+  else toast('No signal. Showing last known spots.', true);
+  renderApp();
+}
+function toggleDev(){
+  const d = friend('dev');
+  if (d.dead) { d.dead = false; d.last = now(); d.battery = 12; d.acc = 14; $('#pDev').textContent = "Dev's phone dies"; toast('Dev is back · charging 12%'); }
+  else { d.dead = true; d.last = now() - 7 * 60e3; d.battery = 3; $('#pDev').textContent = 'Dev comes back'; }
+  if (cur === 'app') renderApp();
+}
+function paintSig(){
+  $('#sig').innerHTML = (S.online
+    ? `<svg width="18" height="12" viewBox="0 0 18 12" fill="#F2F4EC"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>`
+    : `<span style="font:600 13px/1 var(--sans);color:var(--t2)">No Service</span>`)
+    + `<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#F2F4EC" opacity=".4"/><rect x="2" y="2" width="14" height="9" rx="2" fill="#F2F4EC"/><rect x="24.5" y="4" width="1.8" height="5" rx=".9" fill="#F2F4EC" opacity=".4"/></svg>`;
+}
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') turn(-15);
+  if (e.key === 'ArrowRight') turn(15);
+  if (e.key.toLowerCase() === 'w') toggleWalk();
+});
+// drag the find body to turn your body
+(() => { let x0 = null;
+  $('#fBody').addEventListener('pointerdown', e => { x0 = e.clientX; });
+  addEventListener('pointermove', e => { if (x0 == null) return; turn((e.clientX - x0) * .6); x0 = e.clientX; });
+  addEventListener('pointerup', () => x0 = null);
+})();
+
+/* ============ toast ============ */
+let toastT;
+function toast(msg, warn){
+  const t = $('#toast'); $('#toastTxt').textContent = msg; t.classList.toggle('warn', !!warn);
+  $('#toastIcon').innerHTML = warn ? '<b style="font:800 15px/1 var(--round)">!</b>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function buzz(msg){ toast(msg); }
+
+/* ============ loops ============ */
+// location updates: every 3 s, separate from animation
+function tick(){
+  S.me.acc = Math.max(6, Math.min(16, S.me.acc + (Math.random() - .5) * 3));
+  if (S.online && S.me.sharing && S.me.permission) S.me.lastSent = now();
+  if (!S.online) return;
+  S.friends.forEach(f => {
+    if (f.unavailable || f.dead) return;
+    if (f.id === 'riya') { f.x += (Math.random() - .5) * 2; f.y += (Math.random() - .6) * 2; }
+    else if (f.id !== 'meher') { f.x += (Math.random() - .5) * 1.5; f.y += (Math.random() - .5) * 1.5; }
+    f.acc = Math.max(6, Math.min(22, f.acc + (Math.random() - .5) * 4));
+    // Kabir's updates arrive less often — pocketed phone
+    if (f.id === 'kabir' && Math.random() < .5) return;
+    f.last = now();
+  });
+}
+setInterval(tick, 3000);
+setInterval(() => { if (cur === 'app') renderApp(); }, 1000);
+let lastT = performance.now();
+function loop(t){
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (S.walking && cur === 'find') {
+    const tg = targetObj();
+    if (tg && tg.x != null) {
+      const v = vec(tg), want = v.b + Math.sin(t / 650) * 14;
+      const d = ((want - S.me.heading + 540) % 360) - 180;
+      S.me.heading = (S.me.heading + Math.sign(d) * Math.min(Math.abs(d), 110 * dt) + 360) % 360;
+      if (Math.abs(d) < 60) { S.me.x += Math.sin(rad(S.me.heading)) * WALK * dt; S.me.y += Math.cos(rad(S.me.heading)) * WALK * dt; }
+      if (v.d < 12) setWalking(false);
+    } else setWalking(false);
+  }
+  if (cur === 'find') updateFind();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ============ boot ============ */
+function fit(){
+  const s = Math.min(1, (innerHeight - 40) / 898), st = $('#stage'), ph = $('#phone');
+  st.style.width = 402 * s + 'px'; st.style.height = 874 * s + 'px'; ph.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+// focus can scroll overflow:hidden boxes — pin them
+['#phone','body','html'].forEach(q => { const e = document.querySelector(q); e.addEventListener('scroll', () => { e.scrollTop = 0; e.scrollLeft = 0; }); });
+document.querySelectorAll('.screen').forEach(e => e.addEventListener('scroll', () => { e.scrollTop = 0; }));
+function clock(){ const d = new Date(); $('#clock').textContent = d.getHours() % 12 + ':' + String(d.getMinutes()).padStart(2, '0'); }
+clock(); setInterval(clock, 20000); paintSig();
+S.me.color = ME_COLORS[Math.floor(Math.random() * ME_COLORS.length)];
+</script>
+</body>
+</html>

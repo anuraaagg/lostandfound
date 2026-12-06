@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOST? × Bump — finding ideas</title>
+<!-- Source file. bundle.py inlines the fonts into bump-ideas.html so it opens anywhere. -->
+<style>
+@font-face{font-family:Px;src:url(fonts/DepartureMono-Regular.woff2) format('woff2');font-display:block}
+@font-face{font-family:Geist;src:url(fonts/Geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --bg:#000;--card:#141414;--card2:#1E1E1E;--line:#2A2A2A;
+  --t1:#fff;--t2:#9A9A9A;--t3:#5C5C5C;
+  --pink:#F25BD8;--lime:#8BFF3A;--orange:#FF6A1A;--blue:#5B8CFF;--violet:#B08CFF;--warn:#FFB84D;--err:#FF5A5A;
+  --px:Px,ui-monospace,monospace;--sans:Geist,-apple-system,system-ui,sans-serif;
+  --k:.68;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0A0A0A;color:var(--t1);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+svg{display:block}
+a{color:inherit}
+
+/* ---------- board ---------- */
+header.top{max-width:1180px;margin:0 auto;padding:64px 40px 8px}
+header.top .eb{font:12px/1 var(--px);color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+header.top h1{font:48px/1 var(--px);text-transform:uppercase;margin-top:16px}
+header.top h1 i{font-style:normal;color:var(--pink)}
+header.top p{font-size:16px;line-height:1.5;color:var(--t2);max-width:640px;margin-top:16px}
+.grid{max-width:1180px;margin:0 auto;padding:48px 40px 96px;display:grid;grid-template-columns:repeat(3,1fr);gap:72px 40px;justify-items:center}
+@media (max-width:1060px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:680px){.grid{grid-template-columns:1fr}:root{--k:.8}}
+.idea{width:calc(402px*var(--k))}
+.frame{width:calc(402px*var(--k));height:calc(874px*var(--k));position:relative}
+.cap{margin-top:32px}
+.cap .no{font:12px/1 var(--px);color:var(--t3)}
+.cap h2{font:22px/1.1 var(--px);text-transform:uppercase;margin-top:8px}
+.cap p{font-size:14px;line-height:1.5;color:var(--t2);margin-top:10px}
+.cap .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:11px/1 var(--px);text-transform:uppercase;padding:7px 10px;border-radius:8px;background:var(--card2);color:var(--t2);text-decoration:none}
+.chip.do{color:var(--lime)}
+a.chip:active{transform:scale(.97)}
+
+/* ---------- phone ---------- */
+.phone{position:absolute;left:0;top:0;width:402px;height:874px;transform:scale(var(--k));transform-origin:0 0;border-radius:58px;background:var(--bg);overflow:hidden;
+  box-shadow:0 0 0 11px #141414,0 0 0 12px #2a2a2a,0 40px 90px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none}
+.scr{position:absolute;inset:0}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:80}
+.sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 48px;z-index:75;font:600 16px/1 var(--sans);pointer-events:none}
+.homebar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#fff;z-index:75;pointer-events:none}
+.shake{animation:shake .18s linear}
+@keyframes shake{25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px)}}
+
+/* shared pieces */
+.hd{position:absolute;top:62px;left:24px;right:24px;height:46px;display:flex;align-items:center;justify-content:space-between;z-index:20}
+.hd .mid{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.hd .t{font:18px/1 var(--px);text-transform:uppercase}
+.hd .s{font:11px/1 var(--px);text-transform:uppercase;margin-top:8px;color:var(--lime);transition:color .3s}
+.px{font-family:var(--px);text-transform:uppercase}
+.tk{display:inline-block;font:16.5px/1 var(--px);text-transform:uppercase;color:#000;background:#fff;border-radius:8px;padding:10px 14px}
+.eyebrow{font:11px/1 var(--px);text-transform:uppercase;color:var(--t2);letter-spacing:.02em}
+.hint{position:absolute;left:0;right:0;text-align:center;font:11px/1 var(--px);text-transform:uppercase;color:var(--t3);pointer-events:none}
+.mapbg{position:absolute;left:12px;right:12px;border-radius:28px;background:#0B0B0B;overflow:hidden;
+  background-image:radial-gradient(circle,#262626 .8px,transparent 1.1px);background-size:14px 14px;background-position:7px 7px}
+.toast{position:absolute;left:12px;right:12px;bottom:40px;background:#fff;color:#000;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;
+  font:500 14px/1.35 var(--sans);transform:translateY(calc(100% + 80px));transition:transform .45s cubic-bezier(.3,1.4,.5,1);z-index:40}
+.toast.on{transform:none}
+.toast b{flex:none;width:26px;height:26px;border-radius:7px;background:var(--lime);display:grid;place-items:center;font:16px/1 var(--px)}
+
+/* 1 · wheel */
+#p1 .ring{position:absolute;left:83px;top:150px;width:236px;height:236px;border-radius:50%;border:3px solid var(--c,#F25BD8);transition:border-color .35s}
+#p1 .ring::before{content:"";position:absolute;left:50%;top:-12px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:inherit;background:var(--c,#F25BD8);transition:background .35s}
+#p1 .arrow{position:absolute;left:83px;top:150px;width:236px;height:236px}
+#p1 .arrow g.rot{transition:transform .7s cubic-bezier(.3,1.35,.5,1);transform-origin:118px 118px}
+#p1 .num{position:absolute;left:0;right:0;top:414px;text-align:center;font:72px/1 var(--px)}
+#p1 .num small{font-size:20px;color:var(--t2);margin-left:6px}
+#p1 .dir{position:absolute;left:0;right:0;top:506px;text-align:center}
+#p1 .wheel{position:absolute;left:0;right:0;bottom:0;height:300px;cursor:grab}
+#p1 .wi{position:absolute;width:0;height:0}
+#p1 .wi .bx{position:absolute;transform:translate(-50%,-50%)}
+#p1 .wi .nm{position:absolute;left:0;top:44px;transform:translateX(-50%);font:11px/1 var(--px);text-transform:uppercase;white-space:nowrap;color:var(--t2)}
+
+/* 2 · bump */
+#p2 .stage{position:absolute;inset:0}
+#p2 .ballwrap{position:absolute;left:201px;top:400px;transform:translate(-50%,-50%);cursor:pointer}
+#p2 .ballwrap .sq{transition:transform .12s cubic-bezier(.3,1.6,.5,1)}
+#p2 .pulse{position:absolute;left:201px;top:400px;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;border:2px solid var(--orange);opacity:0}
+#p2 .pulse.go{animation:pulse 1.4s ease-out}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.2);opacity:0}}
+#p2 .count{position:absolute;left:0;right:0;top:190px;text-align:center;font:80px/1 var(--px);color:#fff;text-shadow:0 6px 0 #3a1400,0 0 30px rgba(255,106,26,.5);transition:transform .12s}
+#p2 .count.pop{transform:scale(1.25)}
+#p2 .stk{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+#p2 .flash{position:absolute;inset:0;background:var(--orange);opacity:0;pointer-events:none;z-index:30}
+
+/* 3 · bubbles */
+#p3 .mapbg{top:150px;bottom:24px}
+#p3 svg.m{position:absolute;left:12px;top:150px}
+
+/* 4 · trail */
+#p4 .mapbg{top:120px;bottom:200px}
+#p4 svg.m{position:absolute;left:12px;top:120px}
+#p4 .scrub{position:absolute;left:12px;right:12px;bottom:24px;height:160px;border-radius:28px;background:var(--card);padding:22px 24px}
+#p4 .track{position:relative;height:44px;margin-top:20px}
+#p4 .track .bar{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:#2C2C2C}
+#p4 .track .fill{position:absolute;left:0;top:20px;height:4px;border-radius:2px;background:var(--violet)}
+#p4 .track .th{position:absolute;top:22px;transform:translate(-50%,-50%);cursor:grab}
+#p4 .tl{display:flex;justify-content:space-between;margin-top:6px}
+
+/* 5 · meet here */
+#p5 .mapbg{top:120px;bottom:24px;cursor:grab}
+#p5 svg.m{position:absolute;left:12px;top:120px;pointer-events:none}
+#p5 .sheet{position:absolute;left:12px;right:12px;bottom:24px;border-radius:40px;background:var(--card);padding:28px 20px 20px;z-index:10;box-shadow:0 -20px 40px rgba(0,0,0,.5)}
+#p5 .row{display:flex;align-items:center;gap:12px;height:48px;border-bottom:1px solid var(--line)}
+#p5 .row:last-child{border:0}
+#p5 .row .nm{font:15px/1 var(--px);text-transform:uppercase;flex:1}
+#p5 .row .d{font:500 13px/1 var(--sans);color:var(--t2)}
+#p5 .row.sel .nm{color:var(--lime)}
+#p5 .ok{position:absolute;right:20px;top:-40px;cursor:pointer}
+#p5 .ok:active{transform:scale(.94)}
+#p5 .stamp{position:absolute;left:50%;top:196px;z-index:12;font:40px/1 var(--px);color:#0B2400;background:var(--lime);border-radius:12px;padding:12px 18px;
+  transform:translate(-50%,-50%) rotate(-8deg) scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);pointer-events:none;box-shadow:0 0 0 4px #000,0 0 0 6px var(--lime)}
+#p5 .stamp.on{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+
+/* 6 · bump to join */
+#p6 .other{position:absolute;left:116px;top:120px;width:170px;height:300px;border-radius:30px;background:#151515;box-shadow:0 0 0 5px #2a2a2a,0 30px 50px rgba(0,0,0,.6);
+  cursor:grab;z-index:15;transform:rotate(-6deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#p6 .other.back{transition:transform .6s cubic-bezier(.3,1.5,.5,1),top .6s cubic-bezier(.3,1.5,.5,1)}
+#p6 .other .ttl{font:13px/1 var(--px);text-transform:uppercase}
+#p6 .mine{position:absolute;left:24px;right:24px;top:520px;text-align:center}
+#p6 .here{display:flex;justify-content:center;gap:10px;margin-top:20px;min-height:56px}
+#p6 .here .hb{animation:drop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drop{from{transform:translateY(-60px) scale(.3);opacity:0}}
+#p6 svg.goo{position:absolute;left:0;top:0;pointer-events:none;z-index:14}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="fx"></defs></svg>
+
+<header class="top">
+  <div class="eb">LOST? · finding ideas · Dec 7</div>
+  <h1>LOST? <i>×</i> Bump</h1>
+  <p>Six ways to find your people at a concert, built from moves in Bump's app and redrawn in our puffy kit. Every phone is live. Try it.</p>
+</header>
+
+<main class="grid">
+
+  <!-- 1 -->
+  <section class="idea">
+    <div class="frame"><div class="phone" id="p1"><div class="scr">
+      <div class="hd"><span class="back"></span><div class="mid"><div class="t" id="w-name">Riya</div><div class="s" id="w-state">live · via Meher</div></div></div>
+      <div class="ring" id="w-ring"></div>
+      <svg class="arrow" viewBox="0 0 236 236" overflow="visible"><g class="rot" id="w-rot"><g filter="url(#puff)" transform="translate(118 122)"><path id="w-arr" d="M0,-66 L44,4 L15,-6 L15,60 L-15,60 L-15,-6 L-44,4 Z" stroke-linejoin="round" stroke-width="14" style="transition:fill .35s,stroke .35s"/></g></g></svg>
+      <div class="num"><span id="w-num">200</span><small id="w-unit">m</small></div>
+      <div class="dir"><span class="tk" id="w-dir">straight ahead</span></div>
+      <div class="wheel" id="w-wheel"></div>
+      <div class="hint" style="bottom:30px">drag the wheel · tap a ball</div>
+    </div></div></div>
+    <div class="cap">
+      <div class="no">01</div>
+      <h2>Spin to pick</h2>
+      <p>Your friends sit on a wheel under the arrow. Spin it and whoever lands in the middle is the one you're finding. The arrow swings to them and the distance counts over.</p>
+      <div class="meta"><span class="chip do">drag · tap a ball</span><a class="chip" href="https://www.spottedinprod.com/apps/bump/41" target="_blank">from: wheel of friendship</a></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="idea">
+    <div class="frame"><div class="phone" id="p2"><div class="scr" id="b-scr">
+      <div class="hd"><span class="back"></span><div class="mid"><div class="t">Meher</div><div class="s" id="b-state">live · close</div></div></div>
+      <div class="stage" id="b-stage">
+        <div class="count" id="b-count">&nbsp;</div>
+        <div class="pulse" id="b-pulse"></div>
+        <div class="ballwrap" id="b-ball"><div class="sq" id="b-sq"></div></div>
+      </div>
+      <div class="hint" id="b-hint" style="top:560px">tap or hold her ball</div>
+      <div class="flash" id="b-flash"></div>
+      <div class="toast" id="b-toast"><b>✓</b><span id="b-tx"></span></div>
+    </div></div></div>
+    <div class="cap">
+      <div class="no">02</div>
+      <h2>Bump them</h2>
+      <p>When you're close but can't see them, hold their ball. Every bump buzzes their phone, so more bumps feel more urgent. They answer by flashing their colour.</p>
+      <div class="meta"><span class="chip do">tap · hold</span><a class="chip" href="https://www.spottedinprod.com/apps/bump/44" target="_blank">from: sticker spam</a></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="idea">
+    <div class="frame"><div class="phone" id="p3"><div class="scr">
+      <div class="hd"><div class="mid"><div class="t">Fred again tonight</div><div class="s">mesh · 4 friends · no internet</div></div></div>
+      <div class="mapbg"></div>
+      <svg class="m" id="m3" width="378" height="700" overflow="visible"></svg>
+      <div class="hint" style="bottom:44px">tap a friend · you walk to them</div>
+    </div></div></div>
+    <div class="cap">
+      <div class="no">03</div>
+      <h2>Live numbers</h2>
+      <p>Each friend's ball carries a spinning ring that says how fresh their spot is. Pick one and a big number rides above them, counting down as you walk closer.</p>
+      <div class="meta"><span class="chip do">on open · tap</span><a class="chip" href="https://www.spottedinprod.com/apps/bump/466" target="_blank">from: accelerating</a></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="idea">
+    <div class="frame"><div class="phone" id="p4"><div class="scr">
+      <div class="hd"><span class="back"></span><div class="mid"><div class="t">Dev</div><div class="s" style="color:var(--warn)">no update · 7 min · 3%</div></div></div>
+      <div class="mapbg"></div>
+      <svg class="m" id="m4" width="378" height="554" overflow="visible"></svg>
+      <div class="scrub">
+        <div class="eyebrow">his last 20 min</div>
+        <div class="px" style="font-size:18px;margin-top:10px" id="t-when">11:34 pm · 7 min ago</div>
+        <div class="track" id="t-track"><div class="bar"></div><div class="fill" id="t-fill"></div><div class="th" id="t-th"></div></div>
+      </div>
+    </div></div></div>
+    <div class="cap">
+      <div class="no">04</div>
+      <h2>Their trail</h2>
+      <p>If a phone dies, the mesh still remembers where it's been. Scrub back through his trail, see which way he was heading, and get a guess at where he went.</p>
+      <div class="meta"><span class="chip do">on open · drag</span><a class="chip" href="https://www.spottedinprod.com/apps/bump/550" target="_blank">from: roadtrip</a></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="idea">
+    <div class="frame"><div class="phone" id="p5"><div class="scr">
+      <div class="hd"><span class="back"></span><div class="mid"><div class="t">Rally point</div><div class="s">if we get split</div></div></div>
+      <div class="mapbg" id="r-map"></div>
+      <svg class="m" id="m5" width="378" height="730" overflow="visible"></svg>
+      <div class="stamp" id="r-stamp">Pinned!</div>
+      <div class="sheet" id="r-sheet">
+        <div class="ok" id="r-ok"></div>
+        <div class="eyebrow" id="r-q">meet here?</div>
+        <div id="r-list" style="margin-top:10px"></div>
+      </div>
+    </div></div></div>
+    <div class="cap">
+      <div class="no">05</div>
+      <h2>Meet here?</h2>
+      <p>Drag the festival map under the circle. Whatever lands inside becomes the plan. One big tick pins it and sends it to everyone in range.</p>
+      <div class="meta"><span class="chip do">drag · tap ✓</span><a class="chip" href="https://www.spottedinprod.com/apps/bump/391" target="_blank">from: check in</a></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="idea">
+    <div class="frame"><div class="phone" id="p6"><div class="scr" id="j-scr">
+      <div class="hd"><span class="back"></span><div class="mid"><div class="t">Bump to join</div><div class="s">no signal needed</div></div></div>
+      <svg class="goo" id="j-goo" width="402" height="874"></svg>
+      <div class="other" id="j-other"></div>
+      <div class="hint" id="j-hint" style="top:448px">drag their phone into yours</div>
+      <div class="mine">
+        <div class="eyebrow">your group</div>
+        <div class="px" style="font-size:22px;margin-top:10px">Fred again tonight</div>
+        <div class="here" id="j-here"></div>
+        <div class="eyebrow" id="j-count" style="margin-top:12px">1 here</div>
+      </div>
+      <div class="toast" id="j-toast"><b>✓</b><span id="j-tx"></span></div>
+    </div></div></div>
+    <div class="cap">
+      <div class="no">06</div>
+      <h2>Bump to join</h2>
+      <p>No QR, no typing. Tap phones together and the group passes across. Bluetooth does the handshake, so it works inside a jammed venue.</p>
+      <div class="meta"><span class="chip do">drag into yours</span><span class="chip">ours · from the name</span></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ================= shared ================= */
+const $ = s => document.querySelector(s);
+const C = { pink:'#F25BD8', lime:'#8BFF3A', orange:'#FF6A1A', blue:'#5B8CFF', violet:'#B08CFF', warn:'#FFB84D', err:'#FF5A5A', grey:'#3A3A3A' };
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function filt(id, goo, sd, m, k, ls, ss, sp){
+  return `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+    ${goo ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${sd}" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${m} ${k}" result="g"/>`
+          : `<feOffset in="SourceGraphic" dx="0" dy="0" result="g"/>`}
+    ${ss ? `<feGaussianBlur in="g" stdDeviation="${ls}" result="h"/>
+    <feDiffuseLighting in="h" surfaceScale="${ss}" diffuseConstant="1.1" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting>
+    <feSpecularLighting in="h" surfaceScale="${ss}" specularConstant="${sp}" specularExponent="24" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="46"/></feSpecularLighting>
+    <feComposite in="g" in2="d" operator="arithmetic" k1="1" result="sh"/>
+    <feComposite in="s" in2="g" operator="in" result="s2"/>
+    <feComposite in="sh" in2="s2" operator="arithmetic" k2="1" k3="1"/>` : ''}
+  </filter>`;
+}
+$('#fx').innerHTML = filt('puff', 0, 0, 0, 0, 3.2, 4, .95) + filt('goo', 1, 10, 24, -10, 6, 6, .9)
+  + `<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>`;
+
+const BACK = `<svg width="40" height="40" viewBox="0 0 40 40" overflow="visible"><g filter="url(#puff)"><path d="M20 3 L37 20 L20 37 L3 20 Z" fill="#8BFF3A" stroke="#8BFF3A" stroke-width="5" stroke-linejoin="round"/></g><path d="M27 20H14M19 14l-6 6 6 6" stroke="#0B2400" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FLAG = (c = C.lime, s = 30) => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" overflow="visible"><g filter="url(#puff)"><rect x="8" y="5" width="5" height="35" rx="2.5" fill="${c}"/><path d="M12 6h24l-6 9 6 9H12z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+/** puffy member ball with their initial */
+function ball(color, letter, size = 44, opt = {}) {
+  const r = size / 2 - 2;
+  const body = opt.ghost
+    ? `<circle cx="${size/2}" cy="${size/2}" r="${r - 1}" fill="none" stroke="${color}" stroke-width="${Math.max(2, size * .06)}" stroke-dasharray="${size*.1} ${size*.1}"/>`
+    : `<g filter="url(#puff)"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="${color}"/></g>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" overflow="visible">${body}<text x="${size/2}" y="${size/2 + size*.02}" text-anchor="middle" dominant-baseline="central" font-family="Px" font-size="${size*.5}" fill="${opt.ghost ? color : '#000'}">${letter}</text></svg>`;
+}
+document.querySelectorAll('.phone').forEach(p => p.insertAdjacentHTML('afterbegin',
+  `<div class="island"></div><div class="sbar"><span>11:41</span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#555"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#555"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#555"/></svg><svg width="26" height="13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#777"/><rect x="2.5" y="2.5" width="12" height="8" rx="2" fill="#fff"/><rect x="24" y="4" width="2" height="5" rx="1" fill="#777"/></svg></span></div><div class="homebar"></div>`));
+document.querySelectorAll('.back').forEach(b => b.innerHTML = BACK);
+/** pointer position inside a scaled phone, in phone points */
+function local(e, phone) { const r = phone.getBoundingClientRect(), k = r.width / 402; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+function drag(target, phone, { down, move, up }) {
+  target.addEventListener('pointerdown', e => {
+    e.preventDefault(); target.setPointerCapture(e.pointerId);
+    const p0 = local(e, phone); down && down(p0, e);
+    const mv = ev => move && move(local(ev, phone), p0, ev);
+    const end = ev => { target.removeEventListener('pointermove', mv); target.removeEventListener('pointerup', end); target.removeEventListener('pointercancel', end); up && up(local(ev, phone), p0, ev); };
+    target.addEventListener('pointermove', mv); target.addEventListener('pointerup', end); target.addEventListener('pointercancel', end);
+  });
+}
+function tween(from, to, ms, fn, ease = t => 1 - Math.pow(1 - t, 3)) {
+  const t0 = performance.now(); let raf;
+  const step = now => { const t = clamp((now - t0) / ms, 0, 1); fn(lerp(from, to, ease(t)), t); if (t < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+}
+const words = b => { const a = ((b + 540) % 360) - 180; if (Math.abs(a) < 18) return 'straight ahead'; if (Math.abs(a) > 140) return 'behind you'; return a > 0 ? (a > 70 ? 'to your right' : 'bear right') : (a < -70 ? 'to your left' : 'bear left'); };
+const fmt = d => d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10;
+function toast(id, text, ms = 3200) { const t = $(id); t.querySelector('span').innerHTML = text; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* people (metres east / north of you) */
+const PEOPLE = [
+  { id:'meher', n:'Meher', c:C.orange, e:6, nn:9, st:'live · nearby', fresh:'nearby · just now' },
+  { id:'kabir', n:'Kabir', c:C.blue, e:-34, nn:48, st:'live · via Meher', fresh:'via meher · 12s' },
+  { id:'riya', n:'Riya', c:C.pink, e:40, nn:196, st:'live · last heard 28s', fresh:'heard 28s ago' },
+  { id:'dev', n:'Dev', c:C.violet, e:142, nn:-48, st:'no update · 7 min · 3%', fresh:'7 min ago · 3%', dark:true },
+  { id:'rally', n:'Sound tent', c:C.lime, e:-70, nn:-56, st:'rally point · 11:30 pm', flag:true },
+];
+PEOPLE.forEach(p => { p.d = Math.hypot(p.e, p.nn); p.b = (Math.atan2(p.e, p.nn) * 180 / Math.PI + 360) % 360; });
+
+/* ================= 1 · spin to pick ================= */
+(() => {
+  const ph = $('#p1'), wheel = $('#w-wheel');
+  const order = ['kabir', 'meher', 'riya', 'dev', 'rally'].map(id => PEOPLE.find(p => p.id === id));
+  const R = 250, STEP = 32, CX = 201, CY = 716 + R;   // wheel centre sits below the screen
+  let pos = 2, sel = -1, rot = 0, shownD = 200, stopNum;
+  wheel.insertAdjacentHTML('afterbegin', `<svg width="402" height="300" style="position:absolute;left:0;top:0" overflow="visible"><circle cx="${CX}" cy="${CY - 574}" r="${R}" fill="none" stroke="#1E1E1E" stroke-width="84"/><path d="M${CX} ${CY - 574 - R - 52}v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`);
+  const items = order.map((p, i) => {
+    const w = document.createElement('div'); w.className = 'wi';
+    w.innerHTML = `<div class="bx">${p.flag ? `<div style="width:64px;height:64px;border-radius:50%;background:#2E2E2E;display:grid;place-items:center">${FLAG(C.lime, 34)}</div>` : ball(p.c, p.n[0], 64, { ghost: p.dark })}</div><div class="nm">${p.n}</div>`;
+    w.addEventListener('click', () => { if (!moved) snapTo(i); });
+    wheel.appendChild(w); return w;
+  });
+  function layout() {
+    items.forEach((w, i) => {
+      const a = (i - pos) * STEP, ar = a * Math.PI / 180;
+      const x = CX + R * Math.sin(ar), y = CY - R * Math.cos(ar) - (ph.offsetHeight - 300);
+      const near = clamp(1 - Math.abs(a) / STEP, 0, 1);
+      const s = .72 + .5 * near;
+      w.style.transform = `translate(${x}px,${y}px)`;
+      w.querySelector('.bx').style.transform = `translate(-50%,-50%) scale(${s})`;
+      const nm = w.querySelector('.nm'); nm.style.opacity = .35 + .65 * near; nm.style.top = 30 + 16 * s + 'px'; nm.style.color = near > .6 ? '#fff' : '';
+    });
+  }
+  function select(i) {
+    if (i === sel) return; sel = i; const p = order[i];
+    $('#w-name').textContent = p.n; const st = $('#w-state'); st.textContent = p.st; st.style.color = p.dark ? C.warn : C.lime;
+    const col = p.dark ? '#2a2236' : p.c;
+    const arr = $('#w-arr'); arr.style.fill = col; arr.style.stroke = col; arr.setAttribute('stroke-dasharray', p.dark ? '10 9' : 'none');
+    if (p.dark) { arr.style.stroke = p.c; arr.setAttribute('stroke-width', 4); } else arr.setAttribute('stroke-width', 14);
+    $('#w-ring').style.setProperty('--c', p.dark ? '#333' : p.c);
+    // shortest way round, so the arrow swings instead of spinning
+    let target = p.b; while (target - rot > 180) target -= 360; while (target - rot < -180) target += 360; rot = target;
+    $('#w-rot').style.transform = `rotate(${rot}deg)`;
+    $('#w-dir').textContent = p.d < 15 ? 'look up — they\'re here' : p.dark ? 'his last spot' : words(p.b);
+    stopNum && stopNum();
+    const from = shownD; stopNum = tween(from, p.d, 650, v => { shownD = v; $('#w-num').textContent = v < 15 ? 'close' : fmt(v); $('#w-unit').style.display = v < 15 ? 'none' : ''; });
+  }
+  function snapTo(i) {
+    i = clamp(i, 0, order.length - 1); const from = pos;
+    tween(from, i, 460, v => { pos = v; layout(); }, t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2)); // ease-out-back: tiny overshoot
+    select(i);
+  }
+  let moved = false, p0pos = 0, last = 0, vel = 0, lt = 0;
+  drag(wheel, ph, {
+    down: () => { moved = false; p0pos = pos; vel = 0; lt = performance.now(); },
+    move: (p, p0) => {
+      const dx = p.x - p0.x; if (Math.abs(dx) > 4) moved = true;
+      const np = p0pos - dx / (R * STEP * Math.PI / 180);
+      const now = performance.now(); vel = (np - pos) / Math.max(1, now - lt) * 16; lt = now;
+      pos = np < 0 ? np * .35 : np > order.length - 1 ? order.length - 1 + (np - order.length + 1) * .35 : np;   // rubber band at the ends
+      layout(); select(clamp(Math.round(pos), 0, order.length - 1));
+    },
+    up: () => { if (moved) snapTo(Math.round(pos + vel * 6)); }
+  });
+  layout(); select(2);
+})();
+
+/* ================= 2 · bump them ================= */
+(() => {
+  const ph = $('#p2'), scr = $('#b-scr'), stage = $('#b-stage'), sq = $('#b-sq');
+  sq.innerHTML = ball(C.orange, 'M', 168);
+  let n = 0, hold, idle, live = [], raf, waiting = false;
+  const STK = [
+    () => `<span class="tk" style="font-size:15px">look up</span>`,
+    () => `<span class="tk" style="background:var(--lime);font-size:15px">here!</span>`,
+    () => ball(C.lime, 'A', 34),
+    () => `<span class="tk" style="background:var(--pink);font-size:18px">↑↑</span>`,
+    () => `<svg width="34" height="32" viewBox="0 0 34 32" overflow="visible"><g filter="url(#puff)"><path d="M17 30C7 22 2 16 2 10a7.5 7.5 0 0 1 15-2 7.5 7.5 0 0 1 15 2c0 6-5 12-15 20z" fill="#FF5A5A"/></g></svg>`,
+    () => `<span class="tk" style="font-size:15px">over here</span>`,
+  ];
+  function tick() {
+    live = live.filter(s => { s.vy += .5; s.x += s.vx; s.y += s.vy; s.r += s.vr; s.e.style.transform = `translate(${s.x}px,${s.y}px) translate(-50%,-50%) rotate(${s.r}deg) scale(${s.s})`; if (s.y > 950) { s.e.remove(); return false; } return true; });
+    raf = live.length ? requestAnimationFrame(tick) : null;
+  }
+  function bump() {
+    if (waiting) { waiting = false; n = 0; $('#b-state').textContent = 'live · close'; $('#b-state').style.color = ''; }
+    n++;
+    const c = $('#b-count'); c.textContent = n + 'x'; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 120);
+    sq.style.transform = 'scale(1.14,.88)'; setTimeout(() => sq.style.transform = '', 90);
+    scr.classList.remove('shake'); void scr.offsetWidth; if (n % 3 === 0 || n > 12) scr.classList.add('shake');
+    const pl = $('#b-pulse'); pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go');
+    const e = document.createElement('div'); e.className = 'stk'; e.innerHTML = STK[n % STK.length](); stage.appendChild(e);
+    const a = (-90 + (Math.random() - .5) * 150) * Math.PI / 180, sp = 9 + Math.random() * 7;
+    live.push({ e, x: 201, y: 400, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (Math.random() - .5) * 40, vr: (Math.random() - .5) * 8, s: .9 + Math.random() * .35 });
+    if (live.length > 40) { live[0].e.remove(); live.shift(); }
+    if (!raf) raf = requestAnimationFrame(tick);
+    $('#b-hint').textContent = n < 10 ? 'keep going' : n < 25 ? 'her phone is going off' : 'ok she definitely felt that';
+    clearTimeout(idle);
+  }
+  function release() {
+    clearTimeout(hold); clearTimeout(idle);
+    idle = setTimeout(() => {
+      waiting = true;
+      toast('#b-toast', `<b style="background:none;width:auto;display:inline;font:inherit">${n} bumps</b> sent. Meher's phone buzzed ${n}× and lit up lime.`);
+      setTimeout(() => {   // her answer: she flashes her colour
+        $('#b-state').textContent = 'meher is flashing'; $('#b-state').style.color = C.orange;
+        const f = $('#b-flash'); let k = 0; const blink = setInterval(() => { f.style.opacity = (k % 2 === 0 && k < 6) ? .9 : 0; if (++k > 6) { clearInterval(blink); f.style.opacity = 0; } }, 220);
+        $('#b-hint').textContent = 'look for orange · tap to bump again';
+      }, 1700);
+    }, 650);
+  }
+  const b = $('#b-ball');
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); bump();
+    let gap = 160; const loop = () => { hold = setTimeout(() => { bump(); gap = Math.max(60, gap * .9); loop(); }, gap); };
+    hold = setTimeout(loop, 260);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, release));
+})();
+
+/* ================= 3 · live numbers ================= */
+(() => {
+  const svg = $('#m3'), W = 378, H = 700, cx = W / 2, cy = 330, Rm = 160, EXT = 230;
+  const me = { e: 0, n: 0 };
+  let selId = 'riya', walkStop = 0, pulseT = 0;
+  const people = PEOPLE.filter(p => !p.flag).map(p => ({ ...p }));
+  const scr = (e, n) => { const dx = e - me.e, dy = n - me.n, d = Math.hypot(dx, dy) || .001, k = Rm * Math.sqrt(Math.min(d, EXT) / EXT) / d; return [cx + dx * k, cy - dy * k, d]; };
+  // static rings
+  const rings = el('g', {}, svg);
+  [10, 50, 200].forEach(m => { const r = Rm * Math.sqrt(m / EXT); el('circle', { cx, cy, r, fill: 'none', stroke: '#2C2C2C', 'stroke-dasharray': '2 4' }, rings); const t = el('text', { x: cx, y: cy + r + 12, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 9, fill: '#4A4A4A' }, rings); t.textContent = m + ' M'; });
+  const line = el('path', { stroke: C.pink, 'stroke-width': 1.8, 'stroke-dasharray': '3 5', 'stroke-linecap': 'round', fill: 'none' }, svg);
+  // you
+  el('path', { d: `M${cx} ${cy}L${cx - 15} ${cy - 38}A41 41 0 0 1 ${cx + 15} ${cy - 38}Z`, fill: 'url(#cone3)' }, svg);
+  svg.insertAdjacentHTML('afterbegin', `<defs><linearGradient id="cone3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`);
+  el('circle', { cx, cy, r: 8, fill: '#000' }, svg); el('circle', { cx, cy, r: 6, fill: '#fff' }, svg);
+  const youT = el('text', { x: cx - 14, y: cy + 4, 'text-anchor': 'end', 'font-family': 'Px', 'font-size': 10, fill: '#fff' }, svg); youT.textContent = 'YOU';
+  // friends
+  people.forEach(p => {
+    const g = el('g', { style: 'cursor:pointer' }, svg);
+    const spin = el('g', {}, g);
+    el('path', { id: 'rp-' + p.id, d: 'M0,-30 a30,30 0 1,1 -.01,0', fill: 'none' }, spin);
+    const tx = el('text', { 'font-family': 'Px', 'font-size': 8.5, fill: p.dark ? C.warn : '#8A8A8A', 'letter-spacing': '1' }, spin);
+    const tp = el('textPath', { href: '#rp-' + p.id }, tx); tp.textContent = (p.fresh + ' · ').toUpperCase().repeat(2);
+    const fo = el('foreignObject', { x: -20, y: -20, width: 40, height: 40, style: 'overflow:visible' }, g);
+    fo.innerHTML = `<div xmlns="http://www.w3.org/1999/xhtml">${ball(p.c, p.n[0], 40, { ghost: p.dark })}</div>`;
+    const big = el('g', { opacity: 0 }, g);
+    const nm = el('text', { y: 50, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 11, fill: '#fff' }, g); nm.textContent = p.n.toUpperCase();
+    const num = el('text', { y: -48, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 46, fill: '#fff', stroke: '#000', 'stroke-width': 6, 'paint-order': 'stroke' }, big);
+    const bat = p.dark ? el('g', {}, g) : null;
+    if (bat) { el('rect', { x: 18, y: -30, width: 34, height: 18, rx: 6, fill: C.err }, bat); const bt = el('text', { x: 35, y: -17.5, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 10, fill: '#000' }, bat); bt.textContent = '3%'; }
+    p.g = g; p.spin = spin; p.big = big; p.num = num;
+    g.addEventListener('click', () => { selId = p.id; walkStop = 0; Object.assign(me, { e: 0, n: 0 }); });
+  });
+  let t0 = performance.now();
+  function frame(now) {
+    const dt = Math.min(50, now - t0) / 1000; t0 = now;
+    const s = people.find(p => p.id === selId);
+    let [sx, sy, sd] = scr(s.e, s.nn);
+    if (sd > 9 && !s.dark) { const k = Math.min(1, 14 * dt / sd); me.e += (s.e - me.e) * k; me.n += (s.nn - me.n) * k; } // you walk ~14 m/s (sped up)
+    else if (!walkStop) walkStop = now;
+    if (walkStop && now - walkStop > 2600) { Object.assign(me, { e: 0, n: 0 }); walkStop = 0; }
+    people.forEach(p => {
+      const [x, y, d] = scr(p.e, p.nn); const sel = p.id === selId;
+      p.g.setAttribute('transform', `translate(${x} ${y})`);
+      p.g.style.opacity = sel ? 1 : .55;
+      p.spin.setAttribute('transform', `rotate(${(now / 40) % 360})`);
+      p.big.setAttribute('opacity', sel ? 1 : 0);
+      p.num.textContent = d < 12 ? 'HERE' : fmt(d) + 'M';
+      p.num.setAttribute('fill', d < 12 ? C.lime : '#fff');
+    });
+    [sx, sy] = scr(s.e, s.nn);
+    line.setAttribute('d', `M${cx} ${cy}L${sx} ${sy}`); line.setAttribute('stroke', s.c);
+    requestAnimationFrame(frame);
+  }
+  document.fonts.ready.then(() => requestAnimationFrame(frame));
+})();
+
+/* ================= 4 · their trail ================= */
+(() => {
+  const ph = $('#p4'), svg = $('#m4'), W = 378, H = 554;
+  // his spots over the last ~20 min, oldest first (screen points), from the mesh's history
+  const P = [[70, 470], [96, 420], [88, 360], [130, 318], [176, 300], [210, 250], [236, 196], [262, 168]];
+  const TIMES = ['11:21', '11:23', '11:25', '11:27', '11:29', '11:31', '11:33', '11:34'];
+  const me = [120, 500];
+  svg.innerHTML = `<defs><linearGradient id="trailG" gradientUnits="userSpaceOnUse" x1="70" y1="470" x2="262" y2="168"><stop offset="0" stop-color="${C.violet}" stop-opacity=".15"/><stop offset="1" stop-color="${C.violet}"/></linearGradient></defs>`;
+  const g = el('g', {}, svg);
+  // landmarks
+  [['main bar', 196, 40], ['stage', 70, 120], ['water', 300, 380]].forEach(([n, x, y]) => {
+    el('rect', { x: x - 30, y: y - 11, width: 60, height: 22, rx: 6, fill: '#1A1A1A' }, g);
+    const t = el('text', { x, y: y + 3.5, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 10, fill: '#6A6A6A' }, g); t.textContent = n.toUpperCase();
+  });
+  const d = 'M' + P.map(p => p.join(' ')).join(' L');
+  el('path', { d, stroke: C.violet, 'stroke-width': 14, 'stroke-opacity': .35, fill: 'none', filter: 'url(#glow)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  const tr = el('path', { d, stroke: 'url(#trailG)', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  const L = tr.getTotalLength();
+  P.forEach((p, i) => el('circle', { cx: p[0], cy: p[1], r: 3 + i * .4, fill: '#0B0B0B', stroke: C.violet, 'stroke-width': 2, opacity: .3 + i * .1 }, g));
+  // guess: carry on the way he was going
+  const [a, b] = [P[P.length - 2], P[P.length - 1]], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const gx = b[0] + Math.cos(ang) * 64, gy = b[1] + Math.sin(ang) * 64;
+  el('path', { d: `M${b[0]} ${b[1]}L${gx} ${gy}`, stroke: C.warn, 'stroke-width': 2, 'stroke-dasharray': '3 6', 'stroke-linecap': 'round' }, g);
+  el('circle', { cx: gx, cy: gy, r: 26, fill: C.warn, 'fill-opacity': .08, stroke: C.warn, 'stroke-dasharray': '2 4' }, g);
+  const gt = el('text', { x: gx - 20, y: gy - 34, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 10, fill: C.warn }, g); gt.textContent = 'PROBABLY HEADING HERE';
+  // last spot
+  const last = el('foreignObject', { x: b[0] - 20, y: b[1] - 20, width: 40, height: 40, style: 'overflow:visible' }, g);
+  last.innerHTML = `<div xmlns="http://www.w3.org/1999/xhtml">${ball(C.violet, 'D', 40, { ghost: true })}</div>`;
+  // you
+  el('circle', { cx: me[0], cy: me[1], r: 8, fill: '#000' }, g); el('circle', { cx: me[0], cy: me[1], r: 6, fill: '#fff' }, g);
+  const yt = el('text', { x: me[0] + 14, y: me[1] + 4, 'font-family': 'Px', 'font-size': 10, fill: '#fff' }, g); yt.textContent = 'YOU';
+  // scrub marker
+  const mk = el('foreignObject', { width: 34, height: 34, style: 'overflow:visible' }, g);
+  mk.innerHTML = `<div xmlns="http://www.w3.org/1999/xhtml">${ball(C.violet, 'D', 34)}</div>`;
+  const track = $('#t-track'), th = $('#t-th'); th.innerHTML = ball(C.violet, 'D', 30);
+  const TW = 330;
+  function set(t) {
+    t = clamp(t, 0, 1);
+    const pt = tr.getPointAtLength(t * L); mk.setAttribute('x', pt.x - 17); mk.setAttribute('y', pt.y - 17);
+    tr.setAttribute('stroke-dasharray', `${t * L} ${L}`);
+    th.style.left = t * TW + 'px'; $('#t-fill').style.width = t * TW + 'px';
+    const i = Math.round(t * (TIMES.length - 1)); const ago = 20 - Math.round(t * 13);
+    $('#t-when').textContent = t > .97 ? '11:34 pm · 7 min ago' : `${TIMES[i]} pm · ${ago} min ago`;
+    mk.style.opacity = t > .97 ? 0 : 1;
+  }
+  drag(track, ph, { down: p => set((p.x - 36) / TW), move: p => set((p.x - 36) / TW) });
+  // replay once when it scrolls into view
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); tween(0, 1, 3200, set, t => t); } });
+  set(1); io.observe(ph);
+})();
+
+/* ================= 5 · meet here? ================= */
+(() => {
+  const ph = $('#p5'), svg = $('#m5'), map = $('#r-map');
+  const CX = 189, CY = 230, CR = 84;  // the circle, in svg coords
+  const SPOTS = [
+    { n: 'Sound tent', x: 0, y: 0, c: C.lime },
+    { n: 'Water station', x: 120, y: -60, c: C.blue },
+    { n: 'Main bar', x: -110, y: 70, c: C.orange },
+    { n: 'Exit gate', x: 60, y: 160, c: C.pink },
+    { n: 'Main stage', x: -40, y: -170, c: C.violet },
+    { n: 'Medical', x: 190, y: 90, c: C.err },
+    { n: 'Food court', x: -170, y: -70, c: C.warn },
+  ];
+  let ox = CX - 30, oy = CY + 10, pinned = false;
+  const layer = el('g', {}, svg);
+  // paths between spots, so it reads as a site plan
+  const roads = el('path', { stroke: '#1C1C1C', 'stroke-width': 18, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, layer);
+  roads.setAttribute('d', 'M-170 -70 L-40 -170 L120 -60 L190 90 L60 160 L-110 70 Z M-110 70 L0 0 L120 -60 M0 0 L-40 -170 M0 0 L60 160');
+  SPOTS.forEach(s => {
+    const g = el('g', {}, layer); s.g = g;
+    el('circle', { r: 13, fill: s.c, filter: 'url(#puff)' }, g);
+    s.lab = el('rect', { y: 20, height: 24, rx: 7, fill: '#1E1E1E' }, g);
+    s.t = el('text', { y: 36, 'text-anchor': 'middle', 'font-family': 'Px', 'font-size': 11, fill: '#ddd' }, g); s.t.textContent = s.n.toUpperCase();
+  });
+  // the fixed circle
+  el('circle', { cx: CX, cy: CY, r: CR, fill: C.lime, 'fill-opacity': .07, stroke: C.lime, 'stroke-width': 2.5, 'stroke-dasharray': '6 6' }, svg);
+  el('path', { d: `M${CX - 10} ${CY}H${CX + 10}M${CX} ${CY - 10}V${CY + 10}`, stroke: C.lime, 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
+  const flag = el('foreignObject', { x: CX - 4, y: CY - 52, width: 50, height: 50, style: 'overflow:visible;opacity:0;transition:opacity .2s' }, svg);
+  flag.innerHTML = `<div xmlns="http://www.w3.org/1999/xhtml">${FLAG(C.lime, 46)}</div>`;
+  $('#r-ok').innerHTML = `<svg width="72" height="72" viewBox="0 0 72 72" overflow="visible"><g filter="url(#puff)"><circle cx="36" cy="36" r="33" fill="#8BFF3A"/></g><path d="M23 37l9 9 17-19" stroke="#0B2400" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  function draw() {
+    layer.setAttribute('transform', `translate(${ox} ${oy})`);
+    const ranked = SPOTS.map(s => ({ s, d: Math.hypot(s.x + ox - CX, s.y + oy - CY) })).sort((a, b) => a.d - b.d);
+    const inside = ranked[0].d < CR - 10 ? ranked[0].s : null;
+    SPOTS.forEach(s => {
+      const on = s === inside; s.g.setAttribute('transform', `translate(${s.x} ${s.y}) scale(${on ? 1.25 : 1})`);
+      const w = s.n.length * 7.2 + 18; s.lab.setAttribute('x', -w / 2); s.lab.setAttribute('width', w);
+      s.lab.setAttribute('fill', on ? C.lime : '#1E1E1E'); s.t.setAttribute('fill', on ? '#0B2400' : '#bbb');
+    });
+    const rows = (inside ? [inside] : [{ n: 'Right here', here: true }]).concat(ranked.filter(r => r.s !== inside).slice(0, 2).map(r => r.s));
+    $('#r-list').innerHTML = rows.map((s, i) => `<div class="row ${i === 0 ? 'sel' : ''}">${s.here ? ball(C.lime, 'A', 28) : `<svg width="28" height="28" viewBox="0 0 28 28" overflow="visible"><g filter="url(#puff)"><circle cx="14" cy="14" r="12" fill="${s.c}"/></g></svg>`}<span class="nm">${s.n}</span><span class="d">${i === 0 ? 'in the circle' : '~' + (40 + i * 35) + ' m from it'}</span></div>`).join('');
+    $('#r-q').textContent = inside ? 'meet here?' : 'nothing in the circle · pin this spot?';
+    return inside;
+  }
+  drag(map, ph, {
+    down: () => { if (pinned) unpin(); map._o = [ox, oy]; },
+    move: (p, p0) => { ox = map._o[0] + (p.x - p0.x); oy = map._o[1] + (p.y - p0.y); draw(); }
+  });
+  function unpin() { pinned = false; $('#r-stamp').classList.remove('on'); flag.style.opacity = 0; }
+  $('#r-ok').addEventListener('click', () => {
+    const s = draw(); pinned = true;
+    $('#r-stamp').textContent = 'Pinned!'; $('#r-stamp').classList.add('on'); flag.style.opacity = 1;
+    $('#r-q').textContent = `pinned · 11:30 pm · sent to all in range`;
+    ph.querySelector('.scr').classList.remove('shake'); void ph.offsetWidth; ph.querySelector('.scr').classList.add('shake');
+  });
+  draw();
+})();
+
+/* ================= 6 · bump to join ================= */
+(() => {
+  const ph = $('#p6'), o = $('#j-other'), goo = $('#j-goo');
+  const queue = [{ n: 'Riya', c: C.pink }, { n: 'Kabir', c: C.blue }, { n: 'Dev', c: C.violet }, { n: 'Zoya', c: '#9A9A9A' }];
+  let qi = 0, busy = false;
+  const here = $('#j-here'); here.innerHTML = `<div class="hb">${ball(C.lime, 'A', 48)}</div>`;
+  function load() {
+    const f = queue[qi % queue.length];
+    o.innerHTML = `${ball(f.c, f.n[0], 72)}<div class="ttl">${f.n}'s phone</div><div class="eyebrow">not in a group</div>`;
+    o.style.borderColor = f.c;
+  }
+  load();
+  const TOP = 120;
+  drag(o, ph, {
+    down: () => { if (busy) return; o.classList.remove('back'); o._t = TOP; },
+    move: (p, p0) => {
+      if (busy) return;
+      const y = clamp(TOP + (p.y - p0.y), TOP - 30, 300);
+      o.style.top = y + 'px'; o.style.transform = `rotate(${-6 + (y - TOP) / 30}deg)`;
+      $('#j-hint').style.opacity = 1 - (y - TOP) / 120;
+      if (y >= 290) hit();
+    },
+    up: () => { if (!busy) { o.classList.add('back'); o.style.top = TOP + 'px'; o.style.transform = 'rotate(-6deg)'; $('#j-hint').style.opacity = 1; } }
+  });
+  function hit() {
+    busy = true; const f = queue[qi % queue.length];
+    ph.querySelector('.scr').classList.remove('shake'); void ph.offsetWidth; ph.querySelector('.scr').classList.add('shake');
+    // goo: their colour and yours meet and fuse at the seam, then split
+    goo.innerHTML = ''; const g = el('g', { filter: 'url(#goo)' }, goo);
+    // seam sits in the gap between their phone and your group, never over text
+    const a = el('circle', { cx: 201, cy: 430, r: 8, fill: f.c }, g), b = el('circle', { cx: 201, cy: 510, r: 8, fill: C.lime }, g);
+    const bits = [...Array(8)].map((_, i) => el('circle', { cx: 201, cy: 470, r: 6, fill: i % 2 ? f.c : C.lime }, g));
+    tween(0, 1, 900, (v, t) => {
+      const k = Math.sin(t * Math.PI);
+      a.setAttribute('r', 8 + 22 * k); b.setAttribute('r', 8 + 22 * k);
+      a.setAttribute('cy', 430 + 26 * k); b.setAttribute('cy', 510 - 26 * k);
+      bits.forEach((c, i) => { const an = i / 8 * Math.PI * 2; c.setAttribute('cx', 201 + Math.cos(an) * 150 * t); c.setAttribute('cy', 470 + Math.sin(an) * 40 * t); c.setAttribute('r', 10 * (1 - t)); });
+    }, t => t);
+    o.classList.add('back'); o.style.top = (TOP - 40) + 'px'; o.style.transform = 'rotate(-14deg)';
+    setTimeout(() => {
+      goo.innerHTML = '';
+      here.insertAdjacentHTML('beforeend', `<div class="hb">${ball(f.c, f.n[0], 48)}</div>`);
+      $('#j-count').textContent = here.children.length + ' here';
+      toast('#j-toast', `${f.n} joined Fred again tonight. The whole group passed across — no signal used.`);
+      qi++; if (here.children.length > 5) { here.innerHTML = `<div class="hb">${ball(C.lime, 'A', 48)}</div>`; $('#j-count').textContent = '1 here'; }
+      o.style.top = TOP + 'px'; o.style.transform = 'rotate(-6deg)'; load(); busy = false; $('#j-hint').style.opacity = 1;
+    }, 950);
+  }
+})();
+</script>
+</body>
+</html>

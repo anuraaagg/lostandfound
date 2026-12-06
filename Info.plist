@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key><string>LOST?</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key><string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array><dict><key>CFBundleURLSchemes</key><array><string>lost</string></array><key>CFBundleURLName</key><string>club.cred.lost</string></dict></array>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+	<key>UILaunchScreen</key><dict><key>UIColorName</key><string></string></dict>
+	<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+	<key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
+	<key>UIUserInterfaceStyle</key><string>Dark</string>
+	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+	<!-- hand-written on purpose: INFOPLIST_KEY_UIAppFonts is not honoured by the generator -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>DepartureMono-Regular.otf</string>
+		<string>Geist-Regular.ttf</string>
+		<string>Geist-Medium.ttf</string>
+		<string>Geist-SemiBold.ttf</string>
+	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>LOST? shares your spot with your group only, so you can find each other. It stops when you leave.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>LOST? passes spots between your group's phones directly, so it works with no internet.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>LOST? talks to your friends' phones nearby when there's no signal.</string>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>LOST? points to a friend within a few metres.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a friend's QR to join their group.</string>
+	<key>NSBonjourServices</key>
+	<array><string>_lost-mesh._tcp</string><string>_lost-mesh._udp</string></array>
+</dict>
+</plist>
