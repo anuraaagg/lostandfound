@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// LOST? tokens. Spacing, radius and sheet rules follow CRED 3.0 composition
+/// LOST? tokens. Spacing and radius on a 4-pt grid
 /// (24 margins, 40 between sections, 46 header, 56 CTA, floating sheets r40 40/20/24/20).
 /// Type is our own: Departure Mono for the voice, Geist for reading.
 enum DS {

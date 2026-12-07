@@ -12,7 +12,7 @@
 	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleURLTypes</key>
-	<array><dict><key>CFBundleURLSchemes</key><array><string>lost</string></array><key>CFBundleURLName</key><string>club.cred.lost</string></dict></array>
+	<array><dict><key>CFBundleURLSchemes</key><array><string>lost</string></array><key>CFBundleURLName</key><string>io.github.anuraaagg.lost</string></dict></array>
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 	<key>UILaunchScreen</key><dict><key>UIColorName</key><string></string></dict>

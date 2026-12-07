@@ -384,7 +384,7 @@ input{font:inherit;color:inherit;background:none;border:0;outline:0}
   <!-- overlays -->
   <div class="scrim" id="scrim" onclick="closeSheet()"></div>
   <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
-  <div id="flash" onclick="stopFlash()"><div class="fname" id="flashName">ANURAG</div><div class="fhint">tap to stop · hold it up high</div></div>
+  <div id="flash" onclick="stopFlash()"><div class="fname" id="flashName">SAM</div><div class="fhint">tap to stop · hold it up high</div></div>
   <div id="toast"><span class="ti" id="toastIcon"></span><span id="toastTxt"></span></div>
   <div class="homebar"></div>
 </div>
@@ -530,7 +530,7 @@ function back(){ if (stack.length) go(stack.pop(), {}, false); }
 function jump(id, fid){
   closeSheet(true); stopFlash();
   if (S.me.permission === undefined && id !== 'welcome' && id !== 'lobby' && id !== 'join') S.me.permission = true;
-  if (!S.me.name) { S.me.name = 'Anurag'; $('#nameIn').value = 'Anurag'; paintNameAv(); }
+  if (!S.me.name) { S.me.name = 'Sam'; $('#nameIn').value = 'Sam'; paintNameAv(); }
   stack = id === 'welcome' ? [] : ['welcome'];
   if (id === 'find') { stack.push('app'); go('app', {}, false); openFind(fid); return; }
   go(id, {}, false);

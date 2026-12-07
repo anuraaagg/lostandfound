@@ -236,11 +236,14 @@ final class AppModel {
         return now.timeIntervalSince(m.heardAt) < 20 && !(demo && radioOff)
     }
 
-    func ping(_ id: String) {
-        guard let m = others[id] else { return }
-        guard reachable(id) else { show("\(m.name) is out of range. It'll go when someone's near them.", warn: true); return }
+    /// `quiet` is for the buzz panel: it repeats, so no toast each time.
+    @discardableResult
+    func ping(_ id: String, quiet: Bool = false) -> Bool {
+        guard let m = others[id] else { return false }
+        guard reachable(id) else { show("\(m.name) is out of range. It'll go when someone's near them.", warn: true); return false }
         mesh.send(Envelope(kind: .ping, from: me.id, origin: me.id, target: id), reliable: true)
-        show("\(m.name) got a buzz to open LOST?")
+        if !quiet { show("\(m.name) got a buzz to open LOST?") }
+        return true
     }
 
     func askFlash(_ id: String) {
@@ -291,7 +294,7 @@ final class AppModel {
         meE = 0; meN = 0
         demo = true
         if group == nil { createGroup() }
-        if me.name.isEmpty { setName("Anurag") }
+        if me.name.isEmpty { setName("Sam") }
         if group?.rally == nil { updateGroup { $0.rally = Rally(name: "Sound tent", lat: Geo.offset(anchor, east: 20, north: 90).latitude, lon: Geo.offset(anchor, east: 20, north: 90).longitude) } }
         let t = Date()
         sims = [
@@ -309,6 +312,13 @@ final class AppModel {
         }
         myFixChanged(broadcast: false)
         simTick()
+    }
+
+    /// Demo only: put me at the rally point (for filming the "at rally" screen).
+    func demoTeleportToRally() {
+        guard demo else { return }
+        meE = 18; meN = 86
+        myFixChanged(broadcast: false)
     }
 
     func stopDemo() {

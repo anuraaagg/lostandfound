@@ -15,7 +15,7 @@
   --bg:#000;--card:#141414;--card2:#1E1E1E;--cloud:#262626;--line:#2A2A2A;
   --t1:#FFFFFF;--t2:#9A9A9A;--t3:#5C5C5C;
   --pink:#F25BD8;--pink2:#FF2FC0;--lime:#8BFF3A;--orange:#FF6A1A;--blue:#5B8CFF;--yellow:#FFD12E;--warn:#FFB84D;--err:#FF5A5A;
-  /* CRED spacing scale */
+  /* spacing scale */
   --s4:4px;--s8:8px;--s12:12px;--s16:16px;--s20:20px;--s24:24px;--s32:32px;--s40:40px;--s60:60px;
   /* radius: sm 12 · md 16 · lg 20 · xxxl 40 · ticket 8 */
   --r-tk:8px;--r-sm:12px;--r-md:16px;--r-lg:20px;--r-xxxl:40px;
@@ -541,7 +541,7 @@ function back(){ if (stack.length) go(stack.pop(), {}, false); }
 function jump(id, fid){
   closeSheet(true); stopFlash();
   if (S.me.permission === undefined && !['welcome','lobby','join'].includes(id)) S.me.permission = true;
-  if (!S.me.name) { S.me.name = 'Anurag'; $('#nameIn').value = 'Anurag'; }
+  if (!S.me.name) { S.me.name = 'Sam'; $('#nameIn').value = 'Sam'; }
   stack = id === 'welcome' ? [] : ['welcome'];
   if (id === 'find') { stack.push('app'); go('app', {}, false); openFind(fid); return; }
   go(id, {}, false);

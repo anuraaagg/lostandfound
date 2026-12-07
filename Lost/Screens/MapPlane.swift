@@ -288,7 +288,6 @@ private struct Tag3D: View {
     let fill: Color
     let selected: Bool
     let onTap: () -> Void
-    @State private var tilt = Double.random(in: -4...4)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -304,14 +303,25 @@ private struct Tag3D: View {
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.4, dampingFraction: 0.85), value: selected)
     }
 
+    /// Name in Departure Mono on its 16.5 grid (crisp), detail in Geist — no tilt and no shadow on the
+    /// letters themselves: a rotated pixel font and a per-glyph shadow are what made it unreadable.
     private var sticker: some View {
-            Text(label.uppercased()).font(DS.px(11)).foregroundStyle(ink).lineLimit(1).fixedSize()
-                .padding(.horizontal, 8).padding(.vertical, 6)
-                .background(fill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .shadow(color: .black.opacity(0.4), radius: 0, y: 3)
-                .rotationEffect(.degrees(tilt))
-                .transition(reduceMotion ? .opacity : .scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
+        let parts = label.components(separatedBy: " · ")
+        return HStack(spacing: 6) {
+            Text(parts[0].uppercased()).font(DS.px(16.5))
+            if parts.count > 1 {
+                Text(parts.dropFirst().joined(separator: " · ")).font(DS.sans(13, .semibold)).opacity(0.62)
+            }
+        }
+        .foregroundStyle(ink).lineLimit(1).fixedSize()
+        .padding(.horizontal, 10).frame(height: 30)
+        .background {
+            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(fill)
+                .shadow(color: .black.opacity(0.45), radius: 0, y: 3)
+        }
+        .transition(reduceMotion ? .opacity : .scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
     }
+
 }
 
 private struct YouPuck: View {

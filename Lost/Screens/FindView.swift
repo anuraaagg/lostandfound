@@ -44,10 +44,7 @@ struct FindView: View {
                     Text(stateLine(mode).uppercased()).font(DS.px(11)).foregroundStyle(stateColor(mode)).lineLimit(1)
                 }
             } right: {
-                if !isRally && mode != .off && mode != .dark {
-                    Button { m.ping(targetId) } label: { PuffIcon(symbol: "bell.fill", color: DS.C.warn, size: 20).frame(width: 46, height: 46) }
-                        .buttonStyle(PressScale(scale: 0.9)).accessibilityLabel("Buzz \(name)")
-                } else { Color.clear.frame(width: 46, height: 46) }
+                Color.clear.frame(width: 46, height: 46)     // buzz lives in the body now, as a pill that grows
             }
             Group {
                 switch mode {
@@ -129,6 +126,9 @@ private struct FarBody: View {
             Spacer(minLength: DS.S.s24)
 
             VStack(spacing: DS.S.s12) {
+                if !isRally, let p = person {
+                    BuzzPill(id: p.id, name: p.name, tint: tint)
+                }
                 if m.demo {
                     Button(m.walking ? "Stop walking" : isRally ? "Walk there (demo)" : "Walk to them (demo)") { m.walking.toggle() }.buttonStyle(CheckerCTA(lime: isRally))
                 }
@@ -320,25 +320,81 @@ private struct OffBody: View {
 
 private struct AtRallyBody: View {
     @Environment(AppModel.self) private var m
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let name: String
     @State private var pulse = false
+    @State private var wave = 0
+    @State private var told = false
+    @State private var glow = false
+
+    /// Who's heading here: everyone with a fix, nearest first.
+    private var near: [(Member, Double)] {
+        guard let r = m.group?.rally else { return [] }
+        return m.others.values.compactMap { o in o.fix.map { (o, Geo.distance($0.coord, r.coord)) } }.sorted { $0.1 < $1.1 }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            Spacer()
+            Spacer(minLength: DS.S.s16)
             ZStack {
                 ForEach(0..<2) { i in
-                    Circle().stroke(DS.C.lime.opacity(0.5), lineWidth: 2).frame(width: 120, height: 120)
+                    Circle().stroke(DS.C.lime.opacity(0.5), lineWidth: 2).frame(width: 110, height: 110)
                         .scaleEffect(pulse ? 2 : 1).opacity(pulse ? 0 : 0.8)
                         .animation(.easeOut(duration: 2.4).repeatForever(autoreverses: false).delay(Double(i) * 1.2), value: pulse)
                 }
-                PuffIcon(symbol: "flag.fill", color: DS.C.lime, size: 64)
+                PuffIcon(symbol: "flag.fill", color: DS.C.lime, size: 60)
             }
-            .frame(height: 240).onAppear { pulse = true }
-            Px("You're here", 44).padding(.top, DS.S.s16)
-            Text("Stay put. Tell the group so they head to \(name) too.")
-                .font(DS.sans(15)).foregroundStyle(DS.C.t2).multilineTextAlignment(.center).padding(.top, DS.S.s12)
-            Spacer()
-            Button("Tell everyone") { m.imHere() }.buttonStyle(CheckerCTA(lime: true)).padding(.bottom, DS.S.s8)
+            .frame(height: 200).onAppear { pulse = !reduceMotion }
+            Spacer(minLength: DS.S.s16)
+
+            // the card: a dithered wave rises from the button, covers it, and it comes back changed
+            VStack(alignment: .leading, spacing: 0) {
+                if told {
+                    Eyebrow("Everyone knows", color: DS.C.lime)
+                    Px("Meet at \(name)", 26).padding(.top, DS.S.s8)
+                    VStack(spacing: 10) {
+                        ForEach(near.prefix(4), id: \.0.id) { o, d in
+                            HStack(spacing: 10) {
+                                Circle().fill(m.colorOf(o)).frame(width: 10, height: 10)
+                                Text(o.name).font(DS.sans(15, .semibold))
+                                Spacer()
+                                Text(Words.distance(d, accSum: o.fix?.acc ?? 0)).font(DS.px(13)).foregroundStyle(DS.C.t2)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .padding(.top, DS.S.s16)
+                    Text("They'll see it as soon as a phone near them hears it.")
+                        .font(DS.sans(13)).foregroundStyle(DS.C.t2).padding(.top, DS.S.s16)
+                } else {
+                    Eyebrow("You're here")
+                    Px("Stay put", 33).padding(.top, DS.S.s8)
+                    Text("Tell the group so they head to \(name) too.")
+                        .font(DS.sans(15)).foregroundStyle(DS.C.t2).padding(.top, DS.S.s8)
+                    Button("Tell everyone") {
+                        Haptic.thud(); wave += 1
+                    }
+                    .buttonStyle(CheckerCTA(lime: true)).padding(.top, DS.S.s24)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(DS.C.card))
+            .overlay {
+                DitherWave(trigger: wave, origin: UnitPoint(x: 0.5, y: 1)) {
+                    m.imHere(); told = true; Haptic.success()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + DitherWave.reveal) {
+                        withAnimation(.easeOut(duration: 0.25)) { glow = true }
+                        withAnimation(.easeOut(duration: 0.9).delay(0.35)) { glow = false }
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(DS.C.lime, lineWidth: 2)
+                    .shadow(color: DS.C.lime, radius: 12).opacity(glow ? 1 : 0).allowsHitTesting(false)
+            }
+            .padding(.bottom, DS.S.s8)
         }
     }
 }

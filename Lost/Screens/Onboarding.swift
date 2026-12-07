@@ -125,7 +125,7 @@ struct LobbyView: View {
                         .textInputAutocapitalization(.characters).autocorrectionDisabled().tint(DS.C.lime).padding(.top, DS.S.s8)
                         .onSubmit { m.updateGroup { $0.name = groupName.capitalized } }
                     if let g = m.group {
-                        PuffyQR(text: g.joinURL.absoluteString, size: 190).padding(.top, DS.S.s24)
+                        ParticleQR(text: g.joinURL.absoluteString, size: 190).padding(.top, DS.S.s24)
                         HStack(spacing: 10) { Px("code", 16.5, Color(hex: 0x666666)); Px(GroupInfo.pretty(g.code), 16.5) }.padding(.top, DS.S.s16)
                         TicketChain {
                             HStack(spacing: 10) {
@@ -211,13 +211,16 @@ struct RallyPicker: View {
 struct PuffyQR: View {
     let text: String
     var size: CGFloat = 190
+    var plate = true
 
     var body: some View {
         let mods = Self.modules(text)
         let n = mods.count
         ZStack {
-            Puff(size: CGSize(width: size, height: size), depth: 1.6) {
-                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(DS.C.pink)
+            if plate {
+                Puff(size: CGSize(width: size, height: size), depth: 1.6) {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous).fill(DS.C.pink)
+                }
             }
             Canvas { ctx, sz in
                 guard n > 0 else { return }

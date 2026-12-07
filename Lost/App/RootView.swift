@@ -96,7 +96,7 @@ struct ToastView: View {
     }
 }
 
-// MARK: - Floating sheet (CRED: 12 margin, r40, padding 40/20/24/20, scrim + blur)
+// MARK: - Floating sheet (12 margin, r40, padding 40/20/24/20, scrim + blur)
 
 struct FloatingSheet: View {
     @Environment(AppModel.self) private var m

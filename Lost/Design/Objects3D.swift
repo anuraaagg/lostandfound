@@ -134,10 +134,23 @@ enum Obj3D {
         let body = SCNNode(geometry: sphere)
         body.scale = SCNVector3(1, 1, 0.55)
         root.addChildNode(body)
-        let inkM = ink(ghost ? c : UIColor(white: 0.04, alpha: 1))
+        // ghosts: a solid, unlit letter in their colour floating just in front of the wire, so the mesh never crosses it
+        let inkM = ghost ? glow(c.withAlphaComponent(1)) : ink(UIColor(white: 0.04, alpha: 1))
+        // a ghost is see-through, so a back letter would show mirrored: one letter that always faces you instead
+        if ghost {
+            let l = letter(String(s.prefix(1)).uppercased(), ink: inkM, height: 0.9)
+            let hold = SCNNode()
+            hold.addChildNode(l)
+            l.position = SCNVector3(0, 0, 0.62)
+            let bb = SCNBillboardConstraint(); bb.freeAxes = .Y
+            hold.constraints = [bb]
+            root.addChildNode(hold)
+            return root
+        }
         for back in [false, true] {
             let l = letter(String(s.prefix(1)).uppercased(), ink: inkM, height: 0.9)
-            l.position = SCNVector3(0, 0, back ? -0.43 : 0.43)   // sunk in, so edge-on it doesn't stick out
+            let z: Float = ghost ? 0.62 : 0.43                  // solid: sunk in, so edge-on it doesn't stick out
+            l.position = SCNVector3(0, 0, back ? -z : z)
             if back { l.eulerAngles.y = .pi }
             root.addChildNode(l)
         }

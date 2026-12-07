@@ -2,6 +2,8 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(AppModel.self) private var m
+    @State private var lift: CGFloat = 0
+    @State private var sent = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -25,8 +27,11 @@ struct HomeView: View {
                 case .map: MapPlane().padding(.horizontal, -DS.S.margin).padding(.top, DS.S.s16)
                 }
             }
-            NavBar()
+            NavBar(lift: $lift) { sent += 1 }
         }
+        // overlays, so the oversized glow never widens the layout
+        .overlay(alignment: .bottom) { LiftGlow(lift: lift).frame(height: 0, alignment: .bottom) }
+        .overlay { RimGlow(trigger: sent) }
     }
 }
 
@@ -169,11 +174,14 @@ struct RallyCloud: View {
 
 struct NavBar: View {
     @Environment(AppModel.self) private var m
+    @Binding var lift: CGFloat
+    var onSent: () -> Void = {}
     var body: some View {
         HStack(spacing: DS.S.s12) {
             tab(.list, "person.2.fill", DS.palette[3])
             tab(.map, "map.fill", DS.C.blue)
-            Button(m.queued > 0 && m.neighbours == 0 ? "I'm here (\(m.queued))" : "I'm here") { m.imHere() }.buttonStyle(CheckerCTA())
+            LiftToSend(title: m.queued > 0 && m.neighbours == 0 ? "I'm here (\(m.queued))" : "I'm here",
+                       send: { m.imHere(); if m.neighbours > 0 { onSent(); Haptic.success() } }, lift: $lift)
         }
         .padding(.horizontal, DS.S.margin).padding(.top, 48).padding(.bottom, DS.S.s8)
         .background(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.45)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
